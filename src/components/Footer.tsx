@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { siteConfig } from '@/lib/site-config'
+import { strings } from '@/lib/strings'
 
 export default function Footer() {
   return (
@@ -23,12 +24,22 @@ export default function Footer() {
                 {siteConfig.phone}
               </a>
             </li>
-            <li className="flex items-center gap-2">
-              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <li className="flex items-start gap-2">
+              <svg className="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
               </svg>
-              <span>{siteConfig.address}</span>
+              <div>
+                <span>{siteConfig.address}</span>
+                <a
+                  href={siteConfig.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-xs text-brand-300 hover:text-white transition-colors mt-1"
+                >
+                  {strings.contactMap}
+                </a>
+              </div>
             </li>
           </ul>
         </div>

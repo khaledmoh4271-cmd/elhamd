@@ -8,7 +8,7 @@
 ## 1. Project Purpose & What Is Implemented
 
 ### Purpose
-الحمد is an **Arabic-language e-commerce catalog & ordering site** for a cleaning-products shop in Cairo, Egypt. Customers browse products, add them to a cart, fill out delivery details, and confirm the order via **WhatsApp** (no online payment). The admin manages products through a password-protected dashboard.
+الحمد is an **Arabic-language e-commerce catalog & ordering site** for a cleaning-products shop in Mansoura, Egypt. Customers browse products, add them to a cart, fill out delivery details, and confirm the order via **WhatsApp** (no online payment). The admin manages products through a password-protected dashboard.
 
 ### Tech Stack
 | Layer | Technology |

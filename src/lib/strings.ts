@@ -52,6 +52,7 @@ export const strings = {
   contactAddress: 'العنوان',
   contactHours: 'مواعيد العمل',
   contactWhatsappBtn: 'تواصل عبر واتساب',
+  contactMap: 'الموقع على الخريطة',
 
   // Not found (catalog/product)
   catalogNotFoundTitle: 'لا توجد نتائج',
@@ -102,7 +103,7 @@ export const strings = {
   errCustomerNameRequired: 'الاسم مطلوب',
   errCustomerNameLength: 'الاسم يجب أن يكون بين 2 و 80 حرفاً',
   errPhoneRequired: 'رقم الهاتف مطلوب',
-  errPhoneInvalid: 'رقم الهاتف غير صحيح (مثال: 01096481979)',
+  errPhoneInvalid: 'رقم الهاتف غير صحيح (مثال: 01026768854)',
   errAddressRequired: 'العنوان مطلوب',
   errAddressLength: 'العنوان يجب أن يكون بين 8 و 300 حرف',
   errNotesLength: 'الملاحظات لا تتجاوز 500 حرف',

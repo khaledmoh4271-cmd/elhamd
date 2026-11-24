@@ -68,6 +68,14 @@ export default function ContactPage() {
           <div>
             <p className="text-xs font-medium text-gray-400 mb-1">{strings.contactAddress}</p>
             <p className="text-base font-semibold text-gray-800">{siteConfig.address}</p>
+            <a
+              href={siteConfig.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-sm text-brand-600 hover:text-brand-700 font-medium mt-1"
+            >
+              {strings.contactMap}
+            </a>
           </div>
         </div>
 
