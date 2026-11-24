@@ -1,25 +1,18 @@
 import type { Metadata } from 'next'
-import { Cairo } from 'next/font/google'
-import '@/app/globals.css'
 import AdminNav from './AdminNav'
-
-const cairo = Cairo({
-  subsets: ['arabic', 'latin'],
-  variable: '--font-cairo',
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  // The document <html>/<body>, font, dir="rtl" and CartProvider come from the
+  // root layout. This layout only adds the admin chrome — no nested document
+  // tags, so the public Header/Footer never wrap admin pages.
   return (
-    <html lang="ar" dir="rtl" className={cairo.variable}>
-      <body className="font-cairo antialiased bg-gray-100 text-gray-900 min-h-screen">
-        <AdminNav />
-        <main className="max-w-5xl mx-auto px-4 py-6">{children}</main>
-      </body>
-    </html>
+    <div className="min-h-screen bg-gray-100">
+      <AdminNav />
+      <main className="max-w-5xl mx-auto px-4 py-6">{children}</main>
+    </div>
   )
 }
