@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== متغيرات الألوان الأساسية ===== */
+:root {
+  /* اللون الرئيسي: أزرق-أخضر معقم */
+  --brand-50:  #f0faf8;
+  --brand-100: #d2f0ea;
+  --brand-200: #a7e0d6;
+  --brand-300: #70c8b8;
+  --brand-400: #3faa96;
+  --brand-500: #268e7c;
+  --brand-600: #1d7265;
+  --brand-700: #195b51;
+  --brand-800: #164843;
+  --brand-900: #133b38;
+
+  /* اللون التمييزي: برتقالي-عسلي */
+  --accent-400: #fbbf24;
+  --accent-500: #f59e0b;
+  --accent-600: #d97706;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply text-gray-900 bg-gray-50;
+  }
+}
