@@ -106,7 +106,13 @@ export function checkPassword(candidate: string): boolean {
   const hashStored = crypto.createHash('sha256').update(pw).digest()
   return crypto.timingSafeEqual(hashCandidate, hashStored)
 }
-
+export function checkUsername(candidate: string): boolean {
+  const user = process.env.ADMIN_USERNAME ?? ''
+  if (user.length < 3) return false
+  const hashCandidate = crypto.createHash('sha256').update(candidate).digest()
+  const hashStored = crypto.createHash('sha256').update(user).digest()
+  return crypto.timingSafeEqual(hashCandidate, hashStored)
+}
 // ── Cookie helpers ─────────────────────────────────────────────────────────────
 
 function cookieOptions() {

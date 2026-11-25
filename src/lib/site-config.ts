@@ -1,5 +1,5 @@
 export const siteConfig = {
-  name: 'الحمد',
+  name: 'منظفات الحمد',
   tagline: 'منتجات تنظيف بجودة تثق بيها',
   phone: '01026768854',
   whatsapp: process.env.WHATSAPP_NUMBER ?? '201026768854',

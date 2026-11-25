@@ -20,10 +20,20 @@ export default function Header() {
     <header className="bg-white shadow-sm border-b border-brand-100 sticky top-0 z-50">
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="text-2xl font-black text-brand-600 tracking-tight">
+              <Link href="/" className="flex items-center gap-2 text-2xl font-black text-brand-600 tracking-tight">
+          <span
+            role="img"
+            aria-label={siteConfig.name}
+            className="inline-block h-10 w-7 shrink-0"
+            style={{
+              backgroundImage: 'url(/logo.png)',
+              backgroundSize: '452.6% auto',
+              backgroundPosition: '47% 32.5%',
+              backgroundRepeat: 'no-repeat',
+            }}
+          />
           {siteConfig.name}
         </Link>
-
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-6">
           {siteConfig.nav.map((item) => (

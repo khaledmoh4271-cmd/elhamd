@@ -17,7 +17,17 @@ export default async function HomePage() {
     <>
       {/* Hero */}
       <section className="bg-gradient-to-bl from-brand-600 to-brand-800 text-white py-20 px-4 text-center">
-        <h1 className="text-4xl md:text-5xl font-black mb-4">{siteConfig.name}</h1>
+        <h1 className="sr-only">{siteConfig.name}</h1>
+        <div className="inline-block bg-white rounded-3xl shadow-lg p-4 mb-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt={siteConfig.name}
+            width={700}
+            height={1409}
+            className="h-44 md:h-56 w-auto"
+          />
+        </div>
         <p className="text-lg md:text-xl text-brand-100 mb-8 max-w-md mx-auto">
           {siteConfig.tagline}
         </p>
