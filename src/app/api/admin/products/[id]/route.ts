@@ -89,6 +89,7 @@ export async function PUT(req: NextRequest, { params }: Params): Promise<NextRes
         slug: v.slug,
         description: v.description,
         price: v.piasters,
+        oldPrice: v.oldPricePiasters,
         imagePath: img.imagePath,
         categoryId: v.categoryId,
         isAvailable: v.isAvailable,

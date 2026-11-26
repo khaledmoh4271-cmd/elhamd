@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
-import { siteConfig } from '@/lib/site-config'
+import { getSiteSettings } from '@/lib/site-settings'
 import { formatPrice } from '@/lib/utils'
 import { strings } from '@/lib/strings'
 import { buildOrderWhatsAppUrl } from '@/lib/whatsapp'
@@ -20,14 +20,17 @@ interface Props {
 }
 
 export default async function OrderPage({ params }: Props) {
-  const order = await prisma.order.findUnique({
-    where: { publicCode: params.code },
-    include: { items: true },
-  })
+  const [order, settings] = await Promise.all([
+    prisma.order.findUnique({
+      where: { publicCode: params.code },
+      include: { items: true },
+    }),
+    getSiteSettings(),
+  ])
 
   if (!order) notFound()
 
-  const waUrl = buildOrderWhatsAppUrl(siteConfig.whatsapp, {
+  const waUrl = buildOrderWhatsAppUrl(settings.whatsapp, {
     publicCode: order.publicCode,
     customerName: order.customerName,
     phone: order.phone,

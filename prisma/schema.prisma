@@ -21,6 +21,8 @@ model Product {
   description String
   /// السعر بالقروش (EGP × 100). مثال: 2500 = 25.00 جنيه
   price       Int
+  /// السعر القديم بالقروش قبل الخصم (اختياري). يجب أن يكون أكبر من price.
+  oldPrice    Int?
   imagePath   String      @default("")
   categoryId  Int
   isAvailable Boolean     @default(true)
@@ -59,4 +61,16 @@ enum OrderStatus {
   CONFIRMED
   DELIVERED
   CANCELLED
+}
+
+/// Single-row table (id = 1). Admin-editable site settings.
+/// All fields are optional so a missing row falls back to site-config.ts defaults.
+model SiteSettings {
+  id             Int    @id @default(1)
+  name           String @default("")
+  phone          String @default("")
+  whatsapp       String @default("")
+  whatsappDisplay String @default("")
+  address        String @default("")
+  workingHours   String @default("")
 }

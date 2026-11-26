@@ -74,7 +74,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps) {
           </span>
           <Link
             href="/admin/products/new"
-            className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg whitespace-nowrap transition-colors"
+            className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-lg whitespace-nowrap transition-colors"
           >
             {strings.adminAddProduct}
           </Link>
@@ -88,11 +88,11 @@ export default async function AdminProductsPage({ searchParams }: PageProps) {
           name="q"
           defaultValue={q}
           placeholder={strings.adminSearchPlaceholder}
-          className="flex-1 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+          className="flex-1 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
         />
         <button
           type="submit"
-          className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-xl text-sm transition-colors"
+          className="bg-brand-600 hover:bg-brand-700 text-white font-medium px-4 py-2 rounded-xl text-sm transition-colors"
         >
           {strings.adminSearch}
         </button>
@@ -115,7 +115,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps) {
           {!q && (
             <Link
               href="/admin/products/new"
-              className="mt-4 inline-block bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+              className="mt-4 inline-block bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
             >
               {strings.adminAddFirstProduct}
             </Link>
@@ -150,7 +150,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps) {
           {page > 1 && (
             <Link
               href={buildUrl({ page: String(page - 1) })}
-              className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+              className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-brand-50 hover:border-brand-300 transition-colors"
             >
               {strings.prevPage}
             </Link>
@@ -161,7 +161,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps) {
           {page < totalPages && (
             <Link
               href={buildUrl({ page: String(page + 1) })}
-              className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+              className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-brand-50 hover:border-brand-300 transition-colors"
             >
               {strings.nextPage}
             </Link>

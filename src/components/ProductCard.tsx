@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { ProductWithCategory } from '@/lib/queries'
-import { formatPrice } from '@/lib/utils'
+import { formatPrice, calcDiscountPct } from '@/lib/utils'
 import { getImageUrl } from '@/lib/image'
 import { strings } from '@/lib/strings'
 import { CompactAddToCart } from './AddToCartButton'
@@ -12,6 +12,11 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const imageUrl = getImageUrl(product.imagePath)
+  const hasDiscount =
+    product.oldPrice != null && product.oldPrice > product.price
+  const discountPct = hasDiscount
+    ? calcDiscountPct(product.price, product.oldPrice!)
+    : 0
 
   return (
     <div className="group flex flex-col bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-100 overflow-hidden transition-shadow duration-200">
@@ -52,6 +57,13 @@ export default function ProductCard({ product }: ProductCardProps) {
               {strings.unavailable}
             </span>
           )}
+
+          {/* Discount badge */}
+          {hasDiscount && (
+            <span className="absolute top-2 end-2 bg-accent-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+              {strings.discountBadge(discountPct)}
+            </span>
+          )}
         </div>
 
         {/* Info */}
@@ -63,6 +75,11 @@ export default function ProductCard({ product }: ProductCardProps) {
           <p className="mt-auto pt-2 text-brand-600 font-black text-base">
             {formatPrice(product.price)}
           </p>
+          {hasDiscount && (
+            <p className="text-xs text-gray-400 line-through leading-tight">
+              {formatPrice(product.oldPrice!)}
+            </p>
+          )}
         </div>
       </Link>
 

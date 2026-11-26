@@ -1,12 +1,21 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { siteConfig } from '@/lib/site-config'
+import { strings } from '@/lib/strings'
 import { useCart } from '@/context/CartContext'
 
-export default function Header() {
+interface HeaderProps {
+  /** Store name — fetched from the DB by the server wrapper (HeaderServer). */
+  siteName: string
+  /** Static tagline shown under the site name. */
+  tagline: string
+}
+
+export default function Header({ siteName, tagline }: HeaderProps) {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const { itemCount } = useCart()
@@ -19,20 +28,27 @@ export default function Header() {
   return (
     <header className="bg-white shadow-sm border-b border-brand-100 sticky top-0 z-50">
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-        {/* Logo */}
-              <Link href="/" className="flex items-center gap-2 text-2xl font-black text-brand-600 tracking-tight">
-          <span
-            role="img"
-            aria-label={siteConfig.name}
-            className="inline-block h-10 w-7 shrink-0"
-            style={{
-              backgroundImage: 'url(/logo.png)',
-              backgroundSize: '452.6% auto',
-              backgroundPosition: '47% 32.5%',
-              backgroundRepeat: 'no-repeat',
-            }}
+        {/* Logo (right in RTL) + name and tagline stacked — all one link */}
+        <Link
+          href="/"
+          className="flex items-center gap-2 min-w-0 shrink"
+        >
+          <Image
+            src="/logo.png"
+            alt={strings.logoAlt}
+            width={62}
+            height={44}
+            priority
+            className="shrink-0 w-auto h-11"
           />
-          {siteConfig.name}
+          <span className="flex flex-col justify-center min-w-0">
+            <span className="text-xl font-black text-brand-600 leading-tight truncate">
+              {siteName}
+            </span>
+            <span className="hidden sm:block text-xs text-brand-400 leading-tight truncate max-w-[16rem]">
+              {tagline}
+            </span>
+          </span>
         </Link>
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-6">

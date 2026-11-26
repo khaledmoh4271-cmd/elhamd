@@ -30,6 +30,7 @@ export default async function NewProductPage() {
           slug: '',
           description: '',
           price: '',
+          oldPrice: '',
           categoryId: '',
           imagePath: '',
           isAvailable: true,

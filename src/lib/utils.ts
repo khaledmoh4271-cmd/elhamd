@@ -16,3 +16,12 @@ export function formatDateTime(date: Date): string {
     date.getHours(),
   )}:${pad(date.getMinutes())}`
 }
+
+/**
+ * Calculates the discount percentage from the old price to the current price.
+ * Returns a whole number, e.g. 20 for a 20% discount.
+ * Callers must ensure oldPrice > price > 0 before calling.
+ */
+export function calcDiscountPct(price: number, oldPrice: number): number {
+  return Math.round((1 - price / oldPrice) * 100)
+}

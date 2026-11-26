@@ -10,6 +10,8 @@ export interface ProductFormInitial {
   description: string
   /** Price already converted to an EGP string, e.g. "25.50". */
   price: string
+  /** Old price (before discount) as an EGP string, e.g. "30.00". Empty when not set. */
+  oldPrice: string
   /** '' when no category is selected. */
   categoryId: number | ''
   /** Stored image path ('' when none). */
@@ -36,6 +38,7 @@ export default function ProductForm({
   const [slug, setSlug] = useState(initial.slug)
   const [description, setDescription] = useState(initial.description)
   const [price, setPrice] = useState(initial.price)
+  const [oldPrice, setOldPrice] = useState(initial.oldPrice)
   const [categoryId, setCategoryId] = useState<string>(
     initial.categoryId === '' ? '' : String(initial.categoryId),
   )
@@ -89,6 +92,7 @@ export default function ProductForm({
     fd.set('slug', slug)
     fd.set('description', description)
     fd.set('price', price)
+    fd.set('oldPrice', oldPrice)
     fd.set('categoryId', categoryId)
     fd.set('isAvailable', String(isAvailable))
     fd.set('isFeatured', String(isFeatured))
@@ -145,7 +149,7 @@ export default function ProductForm({
           onChange={(e) => setName(e.target.value)}
           maxLength={120}
           placeholder={strings.adminFieldNamePlaceholder}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         {errors.name && <p className="text-xs text-red-600 mt-1">{errors.name}</p>}
       </div>
@@ -163,7 +167,7 @@ export default function ProductForm({
           dir="ltr"
           maxLength={80}
           placeholder=""
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-left"
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 text-left"
         />
         <p className="text-xs text-gray-500 mt-1">{strings.adminFieldSlugHint}</p>
         {errors.slug && <p className="text-xs text-red-600 mt-1">{errors.slug}</p>}
@@ -181,7 +185,7 @@ export default function ProductForm({
           maxLength={2000}
           rows={4}
           placeholder={strings.adminFieldDescriptionPlaceholder}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
       </div>
@@ -200,7 +204,7 @@ export default function ProductForm({
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             placeholder={strings.adminFieldPricePlaceholder}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-left"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 text-left"
           />
           <p className="text-xs text-gray-500 mt-1">{strings.adminFieldPriceHint}</p>
           {errors.price && <p className="text-xs text-red-600 mt-1">{errors.price}</p>}
@@ -214,7 +218,7 @@ export default function ProductForm({
             id="pf-cat"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             <option value="">{strings.adminFieldCategoryPlaceholder}</option>
             {categories.map((c) => (
@@ -225,6 +229,25 @@ export default function ProductForm({
           </select>
           {errors.categoryId && <p className="text-xs text-red-600 mt-1">{errors.categoryId}</p>}
         </div>
+      </div>
+
+      {/* Old price (discount) */}
+      <div>
+        <label htmlFor="pf-old-price" className="block text-sm font-medium text-gray-700 mb-1">
+          {strings.adminFieldOldPrice}
+        </label>
+        <input
+          id="pf-old-price"
+          type="text"
+          inputMode="decimal"
+          dir="ltr"
+          value={oldPrice}
+          onChange={(e) => setOldPrice(e.target.value)}
+          placeholder={strings.adminFieldOldPricePlaceholder}
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 text-left"
+        />
+        <p className="text-xs text-gray-500 mt-1">{strings.adminFieldOldPriceHint}</p>
+        {errors.oldPrice && <p className="text-xs text-red-600 mt-1">{errors.oldPrice}</p>}
       </div>
 
       {/* Image */}
@@ -254,7 +277,7 @@ export default function ProductForm({
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={onFileChange}
-              className="text-sm text-gray-600 file:ml-0 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-blue-700 file:font-medium hover:file:bg-blue-100"
+              className="text-sm text-gray-600 file:ml-0 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-brand-700 file:font-medium hover:file:bg-brand-100"
             />
             <p className="text-xs text-gray-500">{strings.adminFieldImageHint}</p>
             {errors.image && <p className="text-xs text-red-600">{errors.image}</p>}
@@ -272,7 +295,7 @@ export default function ProductForm({
                 <button
                   type="button"
                   onClick={() => setRemoveImage(false)}
-                  className="self-start text-xs text-blue-600 hover:underline"
+                  className="self-start text-xs text-brand-600 hover:underline"
                 >
                   {strings.adminImageRestore}
                 </button>
@@ -297,7 +320,7 @@ export default function ProductForm({
             type="checkbox"
             checked={isAvailable}
             onChange={(e) => setIsAvailable(e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
           />
           <span className="text-sm text-gray-700">{strings.adminFieldIsAvailable}</span>
         </label>
@@ -306,7 +329,7 @@ export default function ProductForm({
             type="checkbox"
             checked={isFeatured}
             onChange={(e) => setIsFeatured(e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
           />
           <span className="text-sm text-gray-700">{strings.adminFieldIsFeatured}</span>
         </label>
@@ -324,7 +347,7 @@ export default function ProductForm({
         <button
           type="submit"
           disabled={loading}
-          className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-5 py-2.5 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="bg-brand-600 hover:bg-brand-700 text-white rounded-lg px-5 py-2.5 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {loading ? strings.adminSaving : strings.adminSave}
         </button>

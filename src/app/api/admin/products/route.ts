@@ -45,6 +45,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         slug: v.slug,
         description: v.description,
         price: v.piasters,
+        oldPrice: v.oldPricePiasters,
         imagePath: img.imagePath,
         categoryId: v.categoryId,
         isAvailable: v.isAvailable,

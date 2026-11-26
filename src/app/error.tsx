@@ -14,7 +14,7 @@ export default function GlobalError({
       </p>
       <button
         onClick={reset}
-        className="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-medium"
+        className="bg-brand-600 text-white px-5 py-2.5 rounded-lg font-medium"
       >
         إعادة المحاولة
       </button>

@@ -1,4 +1,4 @@
-import Header from '@/components/Header'
+import HeaderServer from '@/components/HeaderServer'
 import Footer from '@/components/Footer'
 
 /**
@@ -14,7 +14,7 @@ export default function PublicLayout({
 }>) {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <HeaderServer />
       <main className="flex-1">{children}</main>
       <Footer />
     </div>

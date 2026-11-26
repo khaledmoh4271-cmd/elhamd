@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getProductBySlug, getRelatedProducts } from '@/lib/queries'
-import { formatPrice } from '@/lib/utils'
+import { formatPrice, calcDiscountPct } from '@/lib/utils'
 import { getImageUrl } from '@/lib/image'
 import { strings } from '@/lib/strings'
 import { siteConfig } from '@/lib/site-config'
@@ -40,6 +40,11 @@ export default async function ProductPage({ params }: Props) {
 
   const related = await getRelatedProducts(product, 4)
   const imageUrl = getImageUrl(product.imagePath)
+  const hasDiscount =
+    product.oldPrice != null && product.oldPrice > product.price
+  const discountPct = hasDiscount
+    ? calcDiscountPct(product.price, product.oldPrice!)
+    : 0
 
   const waMessage = encodeURIComponent(
     `السلام عليكم، أريد الاستفسار عن: ${product.name} - السعر: ${formatPrice(product.price)}`,
@@ -111,7 +116,19 @@ export default async function ProductPage({ params }: Props) {
           <h1 className="text-3xl font-black text-gray-900 leading-snug">{product.name}</h1>
 
           {/* Price */}
-          <p className="text-3xl font-black text-brand-600">{formatPrice(product.price)}</p>
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <p className="text-3xl font-black text-brand-600">{formatPrice(product.price)}</p>
+            {hasDiscount && (
+              <>
+                <p className="text-lg text-gray-400 line-through" aria-label={strings.oldPriceLabel}>
+                  {formatPrice(product.oldPrice!)}
+                </p>
+                <span className="bg-accent-500 text-white text-sm font-bold px-2.5 py-0.5 rounded-full">
+                  {strings.discountBadge(discountPct)}
+                </span>
+              </>
+            )}
+          </div>
 
           {/* Availability */}
           <div>

@@ -175,7 +175,7 @@ export default function AdminProductCard(props: Props) {
         <div className="flex items-center gap-2 mt-auto pt-3">
           <Link
             href={`/admin/products/${props.id}/edit`}
-            className="flex-1 text-center bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-medium px-3 py-2 rounded-lg transition-colors"
+            className="flex-1 text-center bg-brand-50 hover:bg-brand-100 text-brand-700 text-sm font-medium px-3 py-2 rounded-lg transition-colors"
           >
             {strings.adminEdit}
           </Link>

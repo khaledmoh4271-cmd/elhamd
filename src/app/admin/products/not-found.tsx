@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="text-xl font-bold text-gray-700 mb-3">{strings.adminProductNotFound}</p>
       <Link
         href="/admin/products"
-        className="text-blue-600 hover:underline font-medium"
+        className="text-brand-600 hover:underline font-medium"
       >
         {strings.adminBackToProducts}
       </Link>

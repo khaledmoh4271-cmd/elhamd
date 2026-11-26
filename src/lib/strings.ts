@@ -9,6 +9,7 @@ export const strings = {
   loading: 'جاري التحميل…',
   notFound: 'الصفحة غير موجودة',
   backHome: 'العودة للرئيسية',
+  logoAlt: 'شعار منظفات الحمد',
 
   // Home
   browseProducts: 'تصفح المنتجات',
@@ -44,6 +45,8 @@ export const strings = {
   productNotFoundHint: 'ربما تم حذف المنتج أو تغيير رابطه',
   backToProducts: 'العودة للمنتجات',
   available: 'متوفر',
+  discountBadge: (pct: number) => `خصم ${pct}%`,
+  oldPriceLabel: 'السعر قبل الخصم',
 
   // Contact
   contactTitle: 'تواصل معنا',
@@ -148,6 +151,7 @@ export const strings = {
   adminErrDescLength: 'الوصف لا يتجاوز 2000 حرف',
   adminErrPriceRequired: 'السعر مطلوب',
   adminErrPriceInvalid: 'السعر يجب أن يكون رقماً بين 0.01 و 100000.00 جنيه (مثال: 25.50)',
+  adminErrOldPriceInvalid: 'السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي',
   adminErrCategoryRequired: 'القسم مطلوب',
   adminErrImageType: 'نوع الصورة غير مدعوم — يقبل JPEG أو PNG أو WebP فقط',
   adminErrImageSize: 'حجم الصورة يتجاوز 2 ميجابايت',
@@ -184,6 +188,9 @@ export const strings = {
   adminFieldPrice: 'السعر بالجنيه',
   adminFieldPricePlaceholder: 'مثال: 25.50',
   adminFieldPriceHint: 'أدخل السعر بالجنيه المصري (مثال: 25.50 = خمسة وعشرون جنيهاً وخمسون قرشاً).',
+  adminFieldOldPrice: 'السعر قبل الخصم (اختياري)',
+  adminFieldOldPricePlaceholder: 'مثال: 22.00',
+  adminFieldOldPriceHint: 'اتركه فارغاً لإزالة الخصم. يجب أن يكون أكبر من السعر الحالي.',
   adminFieldCategory: 'القسم',
   adminFieldCategoryPlaceholder: 'اختر قسماً',
   adminFieldImage: 'صورة المنتج',
@@ -211,6 +218,43 @@ export const strings = {
   adminErrCategoryNotFound: 'القسم المحدد غير موجود',
   adminErrUnauthorized: 'يجب تسجيل الدخول أولاً',
   adminErrForbidden: 'طلب غير مصرح به',
+
+  // ── Admin site settings ────────────────────────────────────────────────────────
+  adminSiteTitle: 'بيانات الموقع',
+  adminSiteSubtitle: 'تعديل المعلومات الأساسية التي تظهر في الفوتر وصفحة التواصل',
+  adminSiteSave: 'حفظ البيانات',
+  adminSiteSaving: 'جاري الحفظ…',
+  adminSiteSaved: 'تم حفظ البيانات بنجاح ✓',
+  // Field labels
+  adminSiteFieldName: 'اسم المتجر',
+  adminSiteFieldPhone: 'رقم الهاتف',
+  adminSiteFieldWhatsapp: 'رقم واتساب (للرابط)',
+  adminSiteFieldWhatsappDisplay: 'رقم واتساب (للعرض)',
+  adminSiteFieldAddress: 'العنوان',
+  adminSiteFieldWorkingHours: 'مواعيد العمل',
+  // Placeholders / hints
+  adminSiteFieldNamePlaceholder: 'مثال: منظفات الحمد',
+  adminSiteFieldPhonePlaceholder: '010xxxxxxxx',
+  adminSiteFieldPhoneHint: 'رقم مصري مكوّن من 11 رقماً يبدأ بـ 01',
+  adminSiteFieldWhatsappPlaceholder: '201xxxxxxxxx',
+  adminSiteFieldWhatsappHint: 'الرقم الدولي بدون + (مثال: 201026768854). يُستخدم في روابط wa.me',
+  adminSiteFieldWhatsappDisplayPlaceholder: '01xxxxxxxxx',
+  adminSiteFieldWhatsappDisplayHint: 'الرقم كما يظهر للزوار (مثال: 01026768854)',
+  adminSiteFieldAddressPlaceholder: 'الحي والشارع والمدينة',
+  adminSiteFieldWorkingHoursPlaceholder: 'مثال: السبت – الخميس: 9 ص – 12 م',
+  // Validation errors
+  adminErrSiteNameRequired: 'اسم المتجر مطلوب',
+  adminErrSiteNameLength: 'الاسم يجب أن يكون بين 2 و 80 حرفاً',
+  adminErrSitePhoneRequired: 'رقم الهاتف مطلوب',
+  adminErrSitePhoneInvalid: 'رقم الهاتف يجب أن يبدأ بـ 01 ويتكون من 11 رقماً',
+  adminErrSiteWhatsappRequired: 'رقم الواتساب مطلوب',
+  adminErrSiteWhatsappInvalid: 'رقم الواتساب يجب أن يكون بالصيغة الدولية بدون + (6–15 رقماً، مثال: 201026768854)',
+  adminErrSiteWhatsappDisplayRequired: 'رقم واتساب العرض مطلوب',
+  adminErrSiteWhatsappDisplayLength: 'رقم واتساب العرض يجب أن لا يتجاوز 20 حرفاً',
+  adminErrSiteAddressRequired: 'العنوان مطلوب',
+  adminErrSiteAddressLength: 'العنوان يجب أن يكون بين 5 و 300 حرف',
+  adminErrSiteWorkingHoursRequired: 'مواعيد العمل مطلوبة',
+  adminErrSiteWorkingHoursLength: 'مواعيد العمل يجب أن لا تتجاوز 100 حرف',
 
   // ── Admin orders ───────────────────────────────────────────────────────────────
   adminOrdersTitle: 'الطلبات',

@@ -1,14 +1,17 @@
 import Link from 'next/link'
 import { siteConfig } from '@/lib/site-config'
+import { getSiteSettings } from '@/lib/site-settings'
 import { strings } from '@/lib/strings'
 
-export default function Footer() {
+export default async function Footer() {
+  const settings = await getSiteSettings()
+
   return (
     <footer className="bg-brand-800 text-brand-100 mt-auto">
       <div className="max-w-5xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8">
         {/* Brand */}
         <div>
-          <p className="text-2xl font-black text-white mb-2">{siteConfig.name}</p>
+          <p className="text-2xl font-black text-white mb-2">{settings.name}</p>
           <p className="text-sm text-brand-300">{siteConfig.tagline}</p>
         </div>
 
@@ -20,8 +23,8 @@ export default function Footer() {
               <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
               </svg>
-              <a href={`tel:${siteConfig.phone}`} className="hover:text-white transition-colors">
-                {siteConfig.phone}
+              <a href={`tel:${settings.phone}`} className="hover:text-white transition-colors">
+                {settings.phone}
               </a>
             </li>
             <li className="flex items-start gap-2">
@@ -30,7 +33,7 @@ export default function Footer() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
               </svg>
               <div>
-                <span>{siteConfig.address}</span>
+                <span>{settings.address}</span>
                 <a
                   href={siteConfig.mapUrl}
                   target="_blank"
@@ -47,10 +50,10 @@ export default function Footer() {
         {/* Working hours */}
         <div>
           <h3 className="font-bold text-white mb-3">مواعيد العمل</h3>
-          <p className="text-sm text-brand-300">{siteConfig.workingHours}</p>
+          <p className="text-sm text-brand-300">{settings.workingHours}</p>
           <div className="mt-4">
             <Link
-              href={`https://wa.me/${siteConfig.whatsapp}`}
+              href={`https://wa.me/${settings.whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"

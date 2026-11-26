@@ -1,14 +1,21 @@
 import type { Metadata } from 'next'
 import { siteConfig } from '@/lib/site-config'
+import { getSiteSettings } from '@/lib/site-settings'
 import { strings } from '@/lib/strings'
 
-export const metadata: Metadata = {
-  title: strings.contactTitle,
-  description: `تواصل مع ${siteConfig.name} عبر الهاتف أو واتساب`,
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings()
+  return {
+    title: strings.contactTitle,
+    description: `تواصل مع ${settings.name} عبر الهاتف أو واتساب`,
+  }
 }
 
-export default function ContactPage() {
-  const waLink = `https://wa.me/${siteConfig.whatsapp}`
+export default async function ContactPage() {
+  const settings = await getSiteSettings()
+  const waLink = `https://wa.me/${settings.whatsapp}`
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-14">
@@ -25,11 +32,11 @@ export default function ContactPage() {
           <div>
             <p className="text-xs font-medium text-gray-400 mb-1">{strings.contactPhone}</p>
             <a
-              href={`tel:${siteConfig.phone}`}
+              href={`tel:${settings.phone}`}
               className="text-xl font-bold text-gray-800 hover:text-brand-600 transition-colors"
               dir="ltr"
             >
-              {siteConfig.phone}
+              {settings.phone}
             </a>
           </div>
         </div>
@@ -44,7 +51,7 @@ export default function ContactPage() {
           <div className="flex-1">
             <p className="text-xs font-medium text-gray-400 mb-1">{strings.contactWhatsapp}</p>
             <p className="text-lg font-bold text-gray-800 mb-3" dir="ltr">
-              {siteConfig.whatsappDisplay}
+              {settings.whatsappDisplay}
             </p>
             <a
               href={waLink}
@@ -67,7 +74,7 @@ export default function ContactPage() {
           </div>
           <div>
             <p className="text-xs font-medium text-gray-400 mb-1">{strings.contactAddress}</p>
-            <p className="text-base font-semibold text-gray-800">{siteConfig.address}</p>
+            <p className="text-base font-semibold text-gray-800">{settings.address}</p>
             <a
               href={siteConfig.mapUrl}
               target="_blank"
@@ -88,7 +95,7 @@ export default function ContactPage() {
           </div>
           <div>
             <p className="text-xs font-medium text-gray-400 mb-1">{strings.contactHours}</p>
-            <p className="text-base font-semibold text-gray-800">{siteConfig.workingHours}</p>
+            <p className="text-base font-semibold text-gray-800">{settings.workingHours}</p>
           </div>
         </div>
       </div>

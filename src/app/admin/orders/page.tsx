@@ -60,8 +60,8 @@ export default async function AdminOrdersPage({ searchParams }: PageProps) {
               href={href}
               className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                 active
-                  ? 'bg-blue-600 text-white border-blue-600'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-blue-400'
+                  ? 'bg-brand-600 text-white border-brand-600'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-brand-400'
               }`}
             >
               {chip.label}
@@ -91,11 +91,11 @@ export default async function AdminOrdersPage({ searchParams }: PageProps) {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-blue-50/40 transition-colors">
+                  <tr key={order.id} className="hover:bg-brand-50/40 transition-colors">
                     <td className="px-4 py-3">
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="font-mono tracking-wider text-blue-700 hover:underline"
+                        className="font-mono tracking-wider text-brand-700 hover:underline"
                         dir="ltr"
                       >
                         {order.publicCode}

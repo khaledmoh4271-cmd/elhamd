@@ -44,6 +44,7 @@ export default async function EditProductPage({ params }: PageProps) {
           slug: product.slug,
           description: product.description,
           price: (product.price / 100).toFixed(2),
+          oldPrice: product.oldPrice != null ? (product.oldPrice / 100).toFixed(2) : '',
           categoryId: product.categoryId,
           imagePath: product.imagePath,
           isAvailable: product.isAvailable,

@@ -29,6 +29,7 @@ export interface ParsedProductForm {
   slug: string
   description: string
   price: string
+  oldPrice: string
   categoryId: string
   isAvailable: boolean
   isFeatured: boolean
@@ -45,6 +46,7 @@ export function parseProductForm(formData: FormData): ParsedProductForm {
     slug: field('slug'),
     description: field('description'),
     price: field('price'),
+    oldPrice: field('oldPrice'),
     categoryId: field('categoryId'),
     isAvailable: formData.get('isAvailable') === 'true',
     isFeatured: formData.get('isFeatured') === 'true',
@@ -101,6 +103,7 @@ export interface ValidatedProduct {
   name: string
   description: string
   piasters: number
+  oldPricePiasters: number | null
   categoryId: number
   slug: string
   isAvailable: boolean
@@ -135,6 +138,19 @@ export async function validateProductForm(
     errors.price = strings.adminErrPriceInvalid
   }
 
+  // Old price (optional): blank → null (clear discount).
+  // Non-blank → parse + must be strictly greater than current price.
+  let oldPricePiasters: number | null = null
+  const rawOldPrice = f.oldPrice.trim()
+  if (rawOldPrice !== '') {
+    const oldPriceResult = parsePriceInput(rawOldPrice)
+    if (!oldPriceResult.ok || oldPriceResult.piasters <= piasters) {
+      errors.oldPrice = strings.adminErrOldPriceInvalid
+    } else {
+      oldPricePiasters = oldPriceResult.piasters
+    }
+  }
+
   // Category: must be a positive int that exists in the DB.
   let categoryId = 0
   const parsedCat = parseInt(f.categoryId, 10)
@@ -156,6 +172,7 @@ export async function validateProductForm(
     name: f.name.trim(),
     description: f.description.trim(),
     piasters,
+    oldPricePiasters,
     categoryId,
     slug,
     isAvailable: f.isAvailable,
