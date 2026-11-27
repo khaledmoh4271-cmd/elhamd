@@ -1,12 +1,75 @@
 /**
  * Authentication helpers for the admin area.
  * No third-party auth library — pure node:crypto + Web platform.
+ *
+ * Password storage: scrypt with a random 16-byte salt.
+ * Stored format: "hexSalt$hexHash" (both hex-encoded, 32 + 1 + 128 chars).
+ *
+ * Session tokens embed a `pv` (passwordVersion) field. After a password
+ * change, the version in the DB is incremented, which immediately invalidates
+ * all previously issued tokens.
  */
 import 'server-only'
 import crypto from 'node:crypto'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { NextRequest } from 'next/server'
+import { prisma } from './prisma'
+
+// ── scrypt parameters ──────────────────────────────────────────────────────────
+
+const SCRYPT_KEYLEN = 64        // 64-byte output → 128 hex chars
+const SCRYPT_N      = 16384
+const SCRYPT_R      = 8
+const SCRYPT_P      = 1
+
+function scryptAsync(
+  password: string,
+  salt: Buffer,
+  keylen: number,
+  options: crypto.ScryptOptions,
+): Promise<Buffer> {
+  return new Promise((resolve, reject) =>
+    crypto.scrypt(password, salt, keylen, options, (err, key) =>
+      err ? reject(err) : resolve(key),
+    ),
+  )
+}
+
+// ── Password hashing / verification ───────────────────────────────────────────
+
+/**
+ * Hashes a plain password with scrypt + random salt.
+ * Returns "hexSalt$hexHash" — safe to store in the DB.
+ * Never call this with a value you intend to log.
+ */
+export async function hashPassword(plain: string): Promise<string> {
+  const salt = crypto.randomBytes(16)
+  const hash = await scryptAsync(plain, salt, SCRYPT_KEYLEN, {
+    N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P,
+  })
+  return `${salt.toString('hex')}$${hash.toString('hex')}`
+}
+
+/**
+ * Verifies a plain password against a stored "hexSalt$hexHash" string.
+ * Uses timingSafeEqual to prevent timing attacks.
+ */
+export async function verifyPassword(plain: string, stored: string): Promise<boolean> {
+  const dollar = stored.indexOf('$')
+  if (dollar < 1) return false
+  const salt = Buffer.from(stored.slice(0, dollar), 'hex')
+  const expectedHash = Buffer.from(stored.slice(dollar + 1), 'hex')
+  if (expectedHash.length !== SCRYPT_KEYLEN) return false
+  try {
+    const actualHash = await scryptAsync(plain, salt, SCRYPT_KEYLEN, {
+      N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P,
+    })
+    return crypto.timingSafeEqual(actualHash, expectedHash)
+  } catch {
+    return false
+  }
+}
 
 // ── Config validation ──────────────────────────────────────────────────────────
 
@@ -14,10 +77,15 @@ const KNOWN_WEAK_PASSWORDS = ['admin123dev', 'your_strong_password_here']
 
 export type ConfigStatus = 'ok' | 'weak-password' | 'weak-secret'
 
-export function getConfigStatus(): ConfigStatus {
-  const pw = process.env.ADMIN_PASSWORD ?? ''
+/**
+ * Returns 'ok' when:
+ *   - A DB credential exists (overrides .env password checks entirely), or
+ *   - SESSION_SECRET and ADMIN_PASSWORD both pass the strength checks.
+ *
+ * Always checks SESSION_SECRET regardless — a weak secret is always a problem.
+ */
+export async function getConfigStatus(): Promise<ConfigStatus> {
   const secret = process.env.SESSION_SECRET ?? ''
-
   if (
     secret.length < 32 ||
     secret === 'your_session_secret_at_least_32_characters_long'
@@ -25,19 +93,69 @@ export function getConfigStatus(): ConfigStatus {
     return 'weak-secret'
   }
 
-  if (
-    pw.length < 12 ||
-    KNOWN_WEAK_PASSWORDS.includes(pw)
-  ) {
+  // If a DB credential exists, .env password strength is irrelevant.
+  const dbCred = await prisma.adminCredential.findUnique({ where: { id: 1 } })
+  if (dbCred) return 'ok'
+
+  const pw = process.env.ADMIN_PASSWORD ?? ''
+  if (pw.length < 12 || KNOWN_WEAK_PASSWORDS.includes(pw)) {
     return 'weak-password'
   }
 
   return 'ok'
 }
 
+// ── Password check (login) ─────────────────────────────────────────────────────
+
+/**
+ * Checks a password candidate against:
+ *   1. The DB-stored scrypt hash (if a credential row exists), or
+ *   2. The ADMIN_PASSWORD env var (plain SHA-256 timingSafeEqual, existing behaviour).
+ */
+export async function checkPasswordWithDb(candidate: string): Promise<boolean> {
+  const dbCred = await prisma.adminCredential.findUnique({ where: { id: 1 } })
+  if (dbCred) {
+    return verifyPassword(candidate, dbCred.passwordHash)
+  }
+  // Fall back to .env — keep existing timing-safe behavior
+  return checkPasswordEnv(candidate)
+}
+
+/** Checks the candidate against ADMIN_PASSWORD from .env (sync-safe, used internally). */
+export function checkPasswordEnv(candidate: string): boolean {
+  const pw = process.env.ADMIN_PASSWORD ?? ''
+  const hashCandidate = crypto.createHash('sha256').update(candidate).digest()
+  const hashStored    = crypto.createHash('sha256').update(pw).digest()
+  return crypto.timingSafeEqual(hashCandidate, hashStored)
+}
+
+/** @deprecated use checkPasswordWithDb for new call sites */
+export function checkPassword(candidate: string): boolean {
+  return checkPasswordEnv(candidate)
+}
+
+export function checkUsername(candidate: string): boolean {
+  const user = process.env.ADMIN_USERNAME ?? ''
+  if (user.length < 3) return false
+  const hashCandidate = crypto.createHash('sha256').update(candidate).digest()
+  const hashStored    = crypto.createHash('sha256').update(user).digest()
+  return crypto.timingSafeEqual(hashCandidate, hashStored)
+}
+
+// ── passwordVersion helper ─────────────────────────────────────────────────────
+
+/**
+ * Returns the current passwordVersion from the DB credential row,
+ * or 0 when no DB credential exists (meaning .env password is in use).
+ */
+async function getCurrentPasswordVersion(): Promise<number> {
+  const row = await prisma.adminCredential.findUnique({ where: { id: 1 } })
+  return row?.passwordVersion ?? 0
+}
+
 // ── HMAC-SHA256 helpers ────────────────────────────────────────────────────────
 
-const COOKIE_NAME = 'admin_session'
+const COOKIE_NAME        = 'admin_session'
 const SESSION_DURATION_MS = 8 * 60 * 60 * 1000 // 8 hours
 
 function getSecret(): Buffer {
@@ -50,18 +168,19 @@ function hmacSign(data: string): string {
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
-  // Always compare same-length buffers
   const ba = Buffer.from(a.padEnd(128), 'utf8')
   const bb = Buffer.from(b.padEnd(128), 'utf8')
-  // If the padded lengths differ, also fail — but only after the constant-time compare
   const lengthOk = a.length === b.length
   return crypto.timingSafeEqual(ba.slice(0, 128), bb.slice(0, 128)) && lengthOk
 }
 
-// Token format: base64url(payload)|signature
-// Payload: JSON { exp: number }
-function createToken(): string {
-  const payload = JSON.stringify({ exp: Date.now() + SESSION_DURATION_MS })
+// Token format: base64url(payload).signature
+// Payload: JSON { exp: number, pv: number }
+function createToken(passwordVersion: number): string {
+  const payload = JSON.stringify({
+    exp: Date.now() + SESSION_DURATION_MS,
+    pv: passwordVersion,
+  })
   const encoded = Buffer.from(payload).toString('base64url')
   const sig = hmacSign(encoded)
   return `${encoded}.${sig}`
@@ -69,23 +188,29 @@ function createToken(): string {
 
 export type VerifyResult = { valid: true } | { valid: false; reason: string }
 
-export function verifyToken(token: string): VerifyResult {
+/**
+ * Verifies a session token. Async because it checks passwordVersion against DB.
+ * - Validates HMAC signature (timing-safe)
+ * - Checks expiry
+ * - If a DB credential exists, checks token's pv matches stored passwordVersion
+ */
+export async function verifyToken(token: string): Promise<VerifyResult> {
   const dot = token.lastIndexOf('.')
   if (dot < 1) return { valid: false, reason: 'malformed' }
 
   const encoded = token.slice(0, dot)
-  const sig = token.slice(dot + 1)
+  const sig     = token.slice(dot + 1)
 
-  // Constant-time signature check
   const expectedSig = hmacSign(encoded)
   if (!timingSafeEqual(sig, expectedSig)) {
     return { valid: false, reason: 'bad-sig' }
   }
 
-  // Decode payload
-  let payload: { exp: number }
+  let payload: { exp: number; pv?: number }
   try {
-    payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as { exp: number }
+    payload = JSON.parse(
+      Buffer.from(encoded, 'base64url').toString('utf8'),
+    ) as { exp: number; pv?: number }
   } catch {
     return { valid: false, reason: 'bad-payload' }
   }
@@ -94,25 +219,18 @@ export function verifyToken(token: string): VerifyResult {
     return { valid: false, reason: 'expired' }
   }
 
+  // If a DB credential exists, enforce passwordVersion check.
+  const dbCred = await prisma.adminCredential.findUnique({ where: { id: 1 } })
+  if (dbCred) {
+    const tokenPv = typeof payload.pv === 'number' ? payload.pv : 0
+    if (tokenPv !== dbCred.passwordVersion) {
+      return { valid: false, reason: 'password-changed' }
+    }
+  }
+
   return { valid: true }
 }
 
-// ── Password check ─────────────────────────────────────────────────────────────
-
-export function checkPassword(candidate: string): boolean {
-  const pw = process.env.ADMIN_PASSWORD ?? ''
-  // Hash both sides so timingSafeEqual works on equal-length buffers
-  const hashCandidate = crypto.createHash('sha256').update(candidate).digest()
-  const hashStored = crypto.createHash('sha256').update(pw).digest()
-  return crypto.timingSafeEqual(hashCandidate, hashStored)
-}
-export function checkUsername(candidate: string): boolean {
-  const user = process.env.ADMIN_USERNAME ?? ''
-  if (user.length < 3) return false
-  const hashCandidate = crypto.createHash('sha256').update(candidate).digest()
-  const hashStored = crypto.createHash('sha256').update(user).digest()
-  return crypto.timingSafeEqual(hashCandidate, hashStored)
-}
 // ── Cookie helpers ─────────────────────────────────────────────────────────────
 
 function cookieOptions() {
@@ -127,8 +245,20 @@ function cookieOptions() {
 }
 
 export async function setSessionCookie(): Promise<void> {
-  const token = createToken()
-  const jar = await cookies()
+  const pv    = await getCurrentPasswordVersion()
+  const token = createToken(pv)
+  const jar   = await cookies()
+  jar.set(COOKIE_NAME, token, cookieOptions())
+}
+
+/**
+ * Issues a fresh session cookie that embeds the given passwordVersion.
+ * Call this immediately after a password change so the current admin
+ * stays logged in with the new version.
+ */
+export async function setSessionCookieWithVersion(pv: number): Promise<void> {
+  const token = createToken(pv)
+  const jar   = await cookies()
   jar.set(COOKIE_NAME, token, cookieOptions())
 }
 
@@ -137,44 +267,34 @@ export async function clearSessionCookie(): Promise<void> {
   jar.set(COOKIE_NAME, '', { ...cookieOptions(), maxAge: 0 })
 }
 
-// ── requireAdmin ───────────────────────────────────────────────────────────────
-// Use in Server Components and Route Handlers.
-// - In Server Components: call without argument; it redirects on failure.
-// - In Route Handlers: call with the request and handle the returned boolean.
+// ── requireAdmin / isAdmin ─────────────────────────────────────────────────────
 
 export async function requireAdmin(): Promise<void> {
-  const jar = await cookies()
-  const token = jar.get(COOKIE_NAME)?.value ?? ''
-  const result = verifyToken(token)
+  const jar    = await cookies()
+  const token  = jar.get(COOKIE_NAME)?.value ?? ''
+  const result = await verifyToken(token)
   if (!result.valid) {
     redirect('/admin/login')
   }
 }
 
-/** Returns true when the session cookie is valid — for use in Route Handlers. */
 export async function isAdmin(): Promise<boolean> {
-  const jar = await cookies()
+  const jar   = await cookies()
   const token = jar.get(COOKIE_NAME)?.value ?? ''
-  return verifyToken(token).valid
+  return (await verifyToken(token)).valid
 }
 
 // ── Origin / Host CSRF check ───────────────────────────────────────────────────
 
-/**
- * Returns true when the Origin (or Referer) header matches the Host.
- * Must be called on every admin POST/PUT/DELETE route handler.
- */
 export function checkOrigin(req: NextRequest): boolean {
-  const host = req.headers.get('host') ?? ''
+  const host   = req.headers.get('host') ?? ''
   const origin = req.headers.get('origin')
 
   if (origin) {
-    // origin is like "https://example.com" or "http://localhost:3000"
     const originHost = origin.replace(/^https?:\/\//, '')
     return originHost === host
   }
 
-  // Fall back to Referer
   const referer = req.headers.get('referer') ?? ''
   if (referer) {
     try {
@@ -185,14 +305,12 @@ export function checkOrigin(req: NextRequest): boolean {
     }
   }
 
-  // No origin/referer — allow only same-host fetch (SameSite=Strict already blocks cross-site)
-  // but reject foreign requests
   return false
 }
 
 // ── Login rate limiter ─────────────────────────────────────────────────────────
 
-const LOGIN_WINDOW_MS = 15 * 60 * 1000 // 15 minutes
+const LOGIN_WINDOW_MS   = 15 * 60 * 1000
 const LOGIN_MAX_FAILURES = 5
 
 interface FailEntry {
@@ -211,17 +329,15 @@ export function getClientIp(req: NextRequest): string {
   return 'unknown'
 }
 
-/** Returns true when the IP is allowed to attempt login. */
 export function loginRateLimitAllow(ip: string): boolean {
-  const now = Date.now()
+  const now   = Date.now()
   const entry = loginFailMap.get(ip)
   if (!entry || now >= entry.resetAt) return true
   return entry.count < LOGIN_MAX_FAILURES
 }
 
-/** Record a failed login attempt. */
 export function loginRecordFailure(ip: string): void {
-  const now = Date.now()
+  const now   = Date.now()
   const entry = loginFailMap.get(ip)
   if (!entry || now >= entry.resetAt) {
     loginFailMap.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS })
@@ -230,7 +346,34 @@ export function loginRecordFailure(ip: string): void {
   }
 }
 
-/** Clear failures on successful login. */
 export function loginClearFailures(ip: string): void {
   loginFailMap.delete(ip)
+}
+
+// ── Password-change rate limiter (separate map) ────────────────────────────────
+
+const PW_CHANGE_WINDOW_MS    = 15 * 60 * 1000
+const PW_CHANGE_MAX_FAILURES = 5
+
+const pwChangeFailMap = new Map<string, FailEntry>()
+
+export function pwChangeRateLimitAllow(ip: string): boolean {
+  const now   = Date.now()
+  const entry = pwChangeFailMap.get(ip)
+  if (!entry || now >= entry.resetAt) return true
+  return entry.count < PW_CHANGE_MAX_FAILURES
+}
+
+export function pwChangeRecordFailure(ip: string): void {
+  const now   = Date.now()
+  const entry = pwChangeFailMap.get(ip)
+  if (!entry || now >= entry.resetAt) {
+    pwChangeFailMap.set(ip, { count: 1, resetAt: now + PW_CHANGE_WINDOW_MS })
+  } else {
+    entry.count++
+  }
+}
+
+export function pwChangeClearFailures(ip: string): void {
+  pwChangeFailMap.delete(ip)
 }

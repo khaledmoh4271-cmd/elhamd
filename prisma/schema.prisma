@@ -74,3 +74,14 @@ model SiteSettings {
   address        String @default("")
   workingHours   String @default("")
 }
+
+/// Single-row table (id = 1). Stores the admin's hashed password when changed
+/// via the panel. If no row exists the .env ADMIN_PASSWORD is used instead.
+model AdminCredential {
+  id              Int    @id @default(1)
+  /// scrypt hash stored as "hexSalt$hexHash"
+  passwordHash    String
+  /// Incremented on every password change; embedded in session tokens
+  /// so old sessions are rejected automatically after a password change.
+  passwordVersion Int    @default(1)
+}

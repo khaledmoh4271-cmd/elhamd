@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: '/admin/products', label: strings.adminNavProducts },
   { href: '/admin/orders',   label: strings.adminNavOrders },
   { href: '/admin/site',     label: strings.adminNavSite },
+  { href: '/admin/account',  label: strings.adminNavAccount },
 ]
 
 export default function AdminNav() {

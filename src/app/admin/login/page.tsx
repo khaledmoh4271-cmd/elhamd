@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function AdminLoginPage() {
-  const status = getConfigStatus()
+export default async function AdminLoginPage() {
+  const status = await getConfigStatus()
 
   if (status !== 'ok') {
     const msg =

@@ -139,6 +139,7 @@ export const strings = {
   adminNavProducts: 'المنتجات',
   adminNavOrders: 'الطلبات',
   adminNavSite: 'الموقع',
+  adminNavAccount: 'الحساب',
   adminNavLogout: 'تسجيل الخروج',
   // Generic admin
   adminWelcomeHeading: 'مرحباً بك في لوحة التحكم',
@@ -286,4 +287,19 @@ export const strings = {
   } as const,
   adminErrStatusInvalid: 'الحالة غير صحيحة',
   adminErrOrderNotFound: 'الطلب غير موجود',
+
+  // ── Admin account / password change ───────────────────────────────────────────
+  adminAccountTitle: 'تغيير كلمة المرور',
+  adminAccountSubtitle: 'بعد الحفظ ستظل مسجلاً دخولك تلقائياً بكلمة المرور الجديدة.',
+  adminCurrentPassword: 'كلمة المرور الحالية',
+  adminNewPassword: 'كلمة المرور الجديدة',
+  adminConfirmPassword: 'تأكيد كلمة المرور الجديدة',
+  adminSavePassword: 'تغيير كلمة المرور',
+  adminSavingPassword: 'جاري الحفظ…',
+  adminPasswordChanged: 'تم تغيير كلمة المرور بنجاح ✓',
+  adminErrCurrentPasswordWrong: 'كلمة المرور الحالية غير صحيحة',
+  adminErrNewPasswordLength: 'كلمة المرور الجديدة يجب أن تكون 10 أحرف على الأقل',
+  adminErrNewPasswordSame: 'كلمة المرور الجديدة يجب أن تختلف عن الحالية',
+  adminErrConfirmPasswordMismatch: 'كلمة المرور الجديدة وتأكيدها غير متطابقين',
+  adminErrPasswordRateLimit: 'تم تجاوز عدد المحاولات المسموح به. حاول مجدداً بعد 15 دقيقة.',
 } as const

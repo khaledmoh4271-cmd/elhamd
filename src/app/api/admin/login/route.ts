@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
   getConfigStatus,
-  checkPassword,checkUsername,
+  checkPasswordWithDb,
+  checkUsername,
   setSessionCookie,
   checkOrigin,
   getClientIp,
@@ -16,7 +17,7 @@ function wait(ms: number): Promise<void> {
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  if (getConfigStatus() !== 'ok') {
+  if ((await getConfigStatus()) !== 'ok') {
     return NextResponse.json({ error: strings.adminSetupErrorTitle }, { status: 503 })
   }
   if (!checkOrigin(req)) {
@@ -35,10 +36,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: strings.adminLoginWrong }, { status: 400 })
   }
 
- const candidate = typeof body.password === 'string' ? body.password : ''
+  const candidate         = typeof body.password === 'string' ? body.password : ''
   const usernameCandidate = typeof body.username === 'string' ? body.username : ''
 
-  const passwordOk = checkPassword(candidate)
+  const passwordOk = await checkPasswordWithDb(candidate)
   const usernameOk = checkUsername(usernameCandidate)
 
   if (!passwordOk || !usernameOk) {
