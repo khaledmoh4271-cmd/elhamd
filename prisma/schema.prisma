@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 model Category {
@@ -66,13 +66,13 @@ enum OrderStatus {
 /// Single-row table (id = 1). Admin-editable site settings.
 /// All fields are optional so a missing row falls back to site-config.ts defaults.
 model SiteSettings {
-  id             Int    @id @default(1)
-  name           String @default("")
-  phone          String @default("")
-  whatsapp       String @default("")
+  id              Int    @id @default(1)
+  name            String @default("")
+  phone           String @default("")
+  whatsapp        String @default("")
   whatsappDisplay String @default("")
-  address        String @default("")
-  workingHours   String @default("")
+  address         String @default("")
+  workingHours    String @default("")
 }
 
 /// Single-row table (id = 1). Stores the admin's hashed password when changed

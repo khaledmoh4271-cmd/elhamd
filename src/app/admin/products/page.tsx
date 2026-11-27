@@ -30,7 +30,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps) {
     typeof searchParams.q === 'string' ? searchParams.q.trim().slice(0, 100) : ''
   const page = parsePage(searchParams.page)
 
-  const where = q ? { name: { contains: q } } : {}
+  const where = q ? { name: { contains: q, mode: 'insensitive' as const } } : {}
 
   const [total, products] = await Promise.all([
     prisma.product.count({ where }),

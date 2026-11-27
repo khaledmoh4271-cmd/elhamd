@@ -1,11 +1,8 @@
-import path from 'path'
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client'
 
 function createPrismaClient(): PrismaClient {
-  const dataDir = process.env.DATA_DIR ?? './data'
-  const dbPath = path.resolve(process.cwd(), dataDir, 'alhamd.db')
-  const adapter = new PrismaBetterSqlite3({ url: dbPath })
+  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
   return new PrismaClient({ adapter })
 }
 

@@ -1,8 +1,9 @@
-export const dynamic = 'force-dynamic';
 import type { Metadata } from 'next'
 import { getConfigStatus } from '@/lib/auth'
 import { strings } from '@/lib/strings'
 import LoginForm from './LoginForm'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: strings.adminLoginTitle,

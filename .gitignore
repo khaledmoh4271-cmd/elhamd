@@ -30,7 +30,8 @@ yarn-error.log*
 .env.*
 !.env.example
 
-# project data (SQLite DB and uploaded images — mount as persistent disk in prod)
+# project data — uploads are stored externally (Vercel Blob / Cloudflare R2 in production)
+# keep only the placeholder so the directory structure exists in the repo
 /data/*
 !/data/uploads/
 /data/uploads/*

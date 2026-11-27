@@ -5,50 +5,33 @@
  * Usage:
  *   npm run reset-admin-password
  *
- * The script reads DATA_DIR from the environment (or defaults to ./data)
- * to locate the same database file the app uses. It does NOT touch any
- * other table — products, orders and categories are left untouched.
+ * Requires DATABASE_URL in the environment (or .env file).
+ * Does NOT touch any other table — products, orders and categories are left untouched.
  */
+import 'dotenv/config'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaClient } from '@prisma/client'
 
-import Database from 'better-sqlite3'
-import { resolve, join } from 'path'
-import { existsSync } from 'fs'
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+const prisma = new PrismaClient({ adapter })
 
-// Resolve the DB path the same way prisma.ts does.
-const dataDir = process.env.DATA_DIR ?? './data'
-const dbPath  = resolve(process.cwd(), dataDir, 'alhamd.db')
+async function main() {
+  const row = await prisma.adminCredential.findUnique({ where: { id: 1 } })
 
-if (!existsSync(dbPath)) {
-  console.error(`Database file not found: ${dbPath}`)
-  console.error('Make sure you are running this from the project root.')
-  process.exit(1)
+  if (!row) {
+    console.log('No stored admin credential found — the .env ADMIN_PASSWORD is already active.')
+    return
+  }
+
+  await prisma.adminCredential.delete({ where: { id: 1 } })
+  console.log('✓ Stored admin credential deleted.')
+  console.log('  The .env ADMIN_PASSWORD is now active again.')
+  console.log('  All existing admin sessions have been invalidated.')
 }
 
-const db = new Database(dbPath)
-
-// Check whether the table exists at all (it may not if the migration has not
-// been applied yet — the app would not have started in that case either).
-const tableExists = db
-  .prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name='AdminCredential'`)
-  .get()
-
-if (!tableExists) {
-  console.log('AdminCredential table does not exist — nothing to reset.')
-  db.close()
-  process.exit(0)
-}
-
-const row = db.prepare('SELECT id FROM AdminCredential WHERE id = 1').get()
-
-if (!row) {
-  console.log('No stored admin credential found — the .env ADMIN_PASSWORD is already active.')
-  db.close()
-  process.exit(0)
-}
-
-db.prepare('DELETE FROM AdminCredential WHERE id = 1').run()
-console.log('✓ Stored admin credential deleted.')
-console.log('  The .env ADMIN_PASSWORD is now active again.')
-console.log('  All existing admin sessions have been invalidated.')
-
-db.close()
+main()
+  .catch((e) => {
+    console.error('Error:', e)
+    process.exit(1)
+  })
+  .finally(() => prisma.$disconnect())

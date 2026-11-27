@@ -14,19 +14,19 @@
     "seed": "ts-node --project tsconfig.seed.json prisma/seed.ts"
   },
   "dependencies": {
-    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "better-sqlite3": "^13.2.0",
     "dotenv": "^18.0.10",
     "next": "14.2.35",
+    "pg": "^8.23.1",
     "react": "^18",
     "react-dom": "^18",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@prisma/config": "^7.10.1",
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "eslint": "^8",
