@@ -10,13 +10,14 @@ export const strings = {
   notFound: 'الصفحة غير موجودة',
   backHome: 'العودة للرئيسية',
   logoAlt: 'شعار منظفات الحمد',
+  verifiedStore: 'متجر موثّق',
 
   // Home
   browseProducts: 'تصفح المنتجات',
   featuredProducts: 'منتجات مميزة',
   allCategories: 'تصفح الأقسام',
   features: [
-    { icon: '🧹', title: 'منتجات أصلية', text: 'جميع المنتجات من مصادر موثوقة' },
+    {icon: '✅', title: 'متجر موثّق' , text: 'جميع المنتجات من مصادر موثوقة' },
     { icon: '🚚', title: 'توصيل سريع', text: 'نوصل لأقرب نقطة منك' },
     { icon: '💬', title: 'خدمة عملاء', text: 'تواصل معنا على واتساب في أي وقت' },
   ],
@@ -74,6 +75,7 @@ export const strings = {
   cartUnavailableWarning: 'هذا المنتج لم يعد متاحاً، يرجى حذفه قبل المتابعة',
   cartUnknownWarning: 'لم يعد هذا المنتج موجوداً، يرجى حذفه',
   cartBlockedHint: 'أزل المنتجات غير المتاحة أولاً',
+  cartLoadError: 'تعذّر تحديث بيانات المنتجات. تأكد من الاتصال وحاول مرة أخرى.',
   quantity: 'الكمية',
 
   // ── Phase 3: Checkout ──────────────────────────────────────────
@@ -287,6 +289,11 @@ export const strings = {
   } as const,
   adminErrStatusInvalid: 'الحالة غير صحيحة',
   adminErrOrderNotFound: 'الطلب غير موجود',
+
+  // ── Admin new-order alert ──────────────────────────────────────────────────────
+  adminNewOrderArrived: 'وصل طلب جديد!',
+  adminNewOrdersPending: (n: number) => `عندك ${n} طلب جديد بانتظار التأكيد`,
+  adminNewOrderView: 'عرض الطلبات',
 
   // ── Admin account / password change ───────────────────────────────────────────
   adminAccountTitle: 'تغيير كلمة المرور',

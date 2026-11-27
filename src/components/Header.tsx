@@ -42,8 +42,27 @@ export default function Header({ siteName, tagline }: HeaderProps) {
             className="shrink-0 w-auto h-11"
           />
           <span className="flex flex-col justify-center min-w-0">
-            <span className="text-xl font-black text-brand-600 leading-tight truncate">
-              {siteName}
+            <span className="flex items-center gap-1">
+              <span className="text-lg sm:text-xl font-black text-brand-600 leading-tight">
+                {siteName}
+              </span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="#1D6FB0"
+                width={18}
+                height={18}
+                aria-label={strings.verifiedStore}
+                role="img"
+                className="shrink-0"
+              >
+                <title>{strings.verifiedStore}</title>
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+                  clipRule="evenodd"
+                />
+              </svg>
             </span>
             <span className="hidden sm:block text-xs text-brand-400 leading-tight truncate max-w-[16rem]">
               {tagline}
