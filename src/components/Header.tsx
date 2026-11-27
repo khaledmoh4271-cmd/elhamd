@@ -85,6 +85,17 @@ export default function Header({ siteName, tagline }: HeaderProps) {
               {item.label}
             </Link>
           ))}
+          <Link
+            href="/admin"
+            className={[
+              'font-medium transition-colors text-sm',
+              isActive('/admin')
+                ? 'text-brand-600 border-b-2 border-brand-600 pb-0.5'
+                : 'text-gray-600 hover:text-brand-600',
+            ].join(' ')}
+          >
+            {strings.adminNav}
+          </Link>
         </nav>
 
         {/* Cart icon */}
@@ -159,6 +170,18 @@ export default function Header({ siteName, tagline }: HeaderProps) {
               {item.label}
             </Link>
           ))}
+          <Link
+            href="/admin"
+            className={[
+              'block px-6 py-3 font-medium transition-colors',
+              isActive('/admin')
+                ? 'bg-brand-50 text-brand-600'
+                : 'text-gray-700 hover:bg-brand-50 hover:text-brand-600',
+            ].join(' ')}
+            onClick={() => setMenuOpen(false)}
+          >
+            {strings.adminNav}
+          </Link>
           <Link
             href="/cart"
             className={[

@@ -28,7 +28,7 @@ interface EnrichedLine {
 }
 
 export default function CartPage() {
-  const { lines, setQuantity, remove, itemCount } = useCart()
+  const { lines, setQuantity, remove, itemCount, hydrated } = useCart()
   const [enriched, setEnriched] = useState<EnrichedLine[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -71,7 +71,7 @@ export default function CartPage() {
     return sum + l.product.price * l.quantity
   }, 0)
 
-  if (loading) {
+  if (loading || !hydrated) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-12 text-center text-gray-400">
         {strings.loading}

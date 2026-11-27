@@ -19,6 +19,7 @@ export interface CartLine {
 interface CartContextValue {
   lines: CartLine[]
   itemCount: number
+  hydrated: boolean
   add: (productId: number, quantity?: number) => void
   setQuantity: (productId: number, quantity: number) => void
   remove: (productId: number) => void
@@ -127,8 +128,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const itemCount = useMemo(() => lines.reduce((sum, l) => sum + l.quantity, 0), [lines])
 
   const value = useMemo(
-    () => ({ lines, itemCount, add, setQuantity, remove, clear }),
-    [lines, itemCount, add, setQuantity, remove, clear],
+    () => ({ lines, itemCount, hydrated, add, setQuantity, remove, clear }),
+    [lines, itemCount, hydrated, add, setQuantity, remove, clear],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

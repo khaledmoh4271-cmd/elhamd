@@ -143,6 +143,7 @@ export const strings = {
   adminNavSite: 'الموقع',
   adminNavAccount: 'الحساب',
   adminNavLogout: 'تسجيل الخروج',
+  adminNav: 'الإدارة',
   // Generic admin
   adminWelcomeHeading: 'مرحباً بك في لوحة التحكم',
   adminComingSoon: 'قريبًا',

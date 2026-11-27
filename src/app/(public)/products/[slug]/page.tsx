@@ -7,6 +7,7 @@ import { formatPrice, calcDiscountPct } from '@/lib/utils'
 import { getImageUrl } from '@/lib/image'
 import { strings } from '@/lib/strings'
 import { siteConfig } from '@/lib/site-config'
+import { getSiteSettings } from '@/lib/site-settings'
 import ProductCard from '@/components/ProductCard'
 import { FullAddToCart } from '@/components/AddToCartButton'
 
@@ -39,6 +40,7 @@ export default async function ProductPage({ params }: Props) {
   }
 
   const related = await getRelatedProducts(product, 4)
+  const settings = await getSiteSettings()
   const imageUrl = getImageUrl(product.imagePath)
   const hasDiscount =
     product.oldPrice != null && product.oldPrice > product.price
@@ -49,7 +51,7 @@ export default async function ProductPage({ params }: Props) {
   const waMessage = encodeURIComponent(
     `السلام عليكم، أريد الاستفسار عن: ${product.name} - السعر: ${formatPrice(product.price)}`,
   )
-  const waLink = `https://wa.me/${siteConfig.whatsapp}?text=${waMessage}`
+  const waLink = `https://wa.me/${settings.whatsapp}?text=${waMessage}`
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">

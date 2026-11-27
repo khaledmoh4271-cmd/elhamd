@@ -23,7 +23,7 @@ interface FieldErrors {
 }
 
 export default function CheckoutPage() {
-  const { lines, clear } = useCart()
+  const { lines, clear, hydrated } = useCart()
   const router = useRouter()
 
   const [products, setProducts] = useState<FreshProduct[]>([])
@@ -38,14 +38,16 @@ export default function CheckoutPage() {
   const notesRef = useRef<HTMLTextAreaElement>(null)
   const honeypotRef = useRef<HTMLInputElement>(null)
 
-  // Redirect to cart if cart is empty
+  // Redirect to cart if cart is empty — only after hydration
   useEffect(() => {
+    if (!hydrated) return
     if (lines.length === 0) {
       router.replace('/cart')
     }
-  }, [lines.length, router])
+  }, [hydrated, lines.length, router])
 
   useEffect(() => {
+    if (!hydrated) return
     if (lines.length === 0) return
     fetch('/api/cart/lookup', {
       method: 'POST',
@@ -56,7 +58,7 @@ export default function CheckoutPage() {
       .then((data: { products: FreshProduct[] }) => setProducts(data.products))
       .catch(() => {})
       .finally(() => setLoadingProducts(false))
-  }, [lines])
+  }, [hydrated, lines])
 
   const productMap = new Map(products.map((p) => [p.id, p]))
 
@@ -120,7 +122,7 @@ export default function CheckoutPage() {
     }
   }
 
-  if (loadingProducts && lines.length > 0) {
+  if (!hydrated || (loadingProducts && lines.length > 0)) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-12 text-center text-gray-400">
         {strings.loading}
