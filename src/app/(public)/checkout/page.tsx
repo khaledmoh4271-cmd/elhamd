@@ -38,9 +38,14 @@ export default function CheckoutPage() {
   const notesRef = useRef<HTMLTextAreaElement>(null)
   const honeypotRef = useRef<HTMLInputElement>(null)
 
+  // Set to true once an order is saved, so the empty-cart redirect below
+  // does not send the customer to /cart instead of the order page
+  const orderPlacedRef = useRef(false)
+
   // Redirect to cart if cart is empty — only after hydration
   useEffect(() => {
     if (!hydrated) return
+    if (orderPlacedRef.current) return
     if (lines.length === 0) {
       router.replace('/cart')
     }
@@ -48,11 +53,7 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!hydrated) return
-    if (lines.length === 0) {
-      setLoadingProducts(false)
-      return
-    }
-    setLoadingProducts(true)
+    if (lines.length === 0) return
     fetch('/api/cart/lookup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -100,6 +101,7 @@ export default function CheckoutPage() {
         | { error: string }
 
       if (res.status === 201 && 'publicCode' in data) {
+        orderPlacedRef.current = true
         clear()
         router.push(`/order/${data.publicCode}`)
         return
