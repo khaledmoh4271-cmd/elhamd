@@ -130,6 +130,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps) {
                 name={product.name}
                 slug={product.slug}
                 price={product.price}
+                oldPrice={product.oldPrice}
                 imagePath={product.imagePath}
                 categoryName={product.category?.name ?? ''}
                 isAvailable={product.isAvailable}

@@ -1,14 +1,29 @@
 /**
  * Thin async server wrapper around the Header client component.
  * Fetches the editable site name from the DB (via getSiteSettings) and
- * passes it in as a prop alongside the static tagline, so Header doesn't
- * need a direct DB import.
+ * the count of active offers, then passes them as props to Header.
+ *
+ * Both the count here and the /offers page use countOfferProducts /
+ * getOfferProducts from src/lib/queries.ts, which share the same
+ * isOfferRow predicate (isAvailable && oldPrice != null && oldPrice > price).
+ * This guarantees the header state and the page content can never disagree.
  */
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteConfig } from '@/lib/site-config'
+import { countOfferProducts } from '@/lib/queries'
 import Header from './Header'
 
 export default async function HeaderServer() {
-  const { name } = await getSiteSettings()
-  return <Header siteName={name} tagline={siteConfig.tagline} />
+  const [{ name }, offersCount] = await Promise.all([
+    getSiteSettings(),
+    countOfferProducts(),
+  ])
+
+  return (
+    <Header
+      siteName={name}
+      tagline={siteConfig.tagline}
+      offersCount={offersCount}
+    />
+  )
 }

@@ -308,17 +308,43 @@ export function checkOrigin(req: NextRequest): boolean {
   return false
 }
 
-// ── Login rate limiter ─────────────────────────────────────────────────────────
+// ── Login rate limiter (progressive lockout) ──────────────────────────────────
+// First 2 wrong attempts are free. Lock escalates with each further failure:
+// 3rd = 1 min, 4th = 5 min, 5th = 15 min, 6th+ = 1 hour.
+// Failures are forgotten after 24h without a new failure, and cleared on
+// successful login (loginClearFailures).
 
-const LOGIN_WINDOW_MS   = 15 * 60 * 1000
-const LOGIN_MAX_FAILURES = 5
+const LOGIN_FAIL_FORGET_MS = 24 * 60 * 60 * 1000
 
-interface FailEntry {
-  count: number
-  resetAt: number
+/** Lock duration (ms) for the given cumulative failure count. */
+function loginLockMsForCount(count: number): number {
+  if (count <= 2) return 0
+  if (count === 3) return 60 * 1000
+  if (count === 4) return 5 * 60 * 1000
+  if (count === 5) return 15 * 60 * 1000
+  return 60 * 60 * 1000
 }
 
-const loginFailMap = new Map<string, FailEntry>()
+interface LoginEntry {
+  count: number
+  /** UTC ms timestamp until which the IP is locked (0 = not locked). */
+  lockedUntil: number
+  /** UTC ms timestamp of the last recorded failure. */
+  lastFailAt: number
+}
+
+const loginFailMap = new Map<string, LoginEntry>()
+
+/** Returns the live entry, or undefined when none exists or it expired. */
+function getLiveLoginEntry(ip: string): LoginEntry | undefined {
+  const entry = loginFailMap.get(ip)
+  if (!entry) return undefined
+  if (Date.now() - entry.lastFailAt > LOGIN_FAIL_FORGET_MS) {
+    loginFailMap.delete(ip)
+    return undefined
+  }
+  return entry
+}
 
 export function getClientIp(req: NextRequest): string {
   const fwd = req.headers.get('x-forwarded-for')
@@ -330,20 +356,29 @@ export function getClientIp(req: NextRequest): string {
 }
 
 export function loginRateLimitAllow(ip: string): boolean {
-  const now   = Date.now()
-  const entry = loginFailMap.get(ip)
-  if (!entry || now >= entry.resetAt) return true
-  return entry.count < LOGIN_MAX_FAILURES
+  const entry = getLiveLoginEntry(ip)
+  if (!entry) return true
+  return Date.now() >= entry.lockedUntil
+}
+
+/** Remaining lock seconds for the IP, or 0 when login is currently allowed. */
+export function loginLockSecondsLeft(ip: string): number {
+  const entry = getLiveLoginEntry(ip)
+  if (!entry) return 0
+  const left = Math.ceil((entry.lockedUntil - Date.now()) / 1000)
+  return left > 0 ? left : 0
 }
 
 export function loginRecordFailure(ip: string): void {
-  const now   = Date.now()
-  const entry = loginFailMap.get(ip)
-  if (!entry || now >= entry.resetAt) {
-    loginFailMap.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS })
-  } else {
-    entry.count++
-  }
+  const now = Date.now()
+  const entry = getLiveLoginEntry(ip)
+  const count = (entry?.count ?? 0) + 1
+  const lockMs = loginLockMsForCount(count)
+  loginFailMap.set(ip, {
+    count,
+    lockedUntil: lockMs > 0 ? now + lockMs : 0,
+    lastFailAt: now,
+  })
 }
 
 export function loginClearFailures(ip: string): void {
@@ -354,6 +389,11 @@ export function loginClearFailures(ip: string): void {
 
 const PW_CHANGE_WINDOW_MS    = 15 * 60 * 1000
 const PW_CHANGE_MAX_FAILURES = 5
+
+interface FailEntry {
+  count: number
+  resetAt: number
+}
 
 const pwChangeFailMap = new Map<string, FailEntry>()
 

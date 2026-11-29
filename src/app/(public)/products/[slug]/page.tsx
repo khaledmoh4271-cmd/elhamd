@@ -11,7 +11,9 @@ import { getSiteSettings } from '@/lib/site-settings'
 import ProductCard from '@/components/ProductCard'
 import { FullAddToCart } from '@/components/AddToCartButton'
 
-export const dynamic = 'force-dynamic'
+// Revalidated on-demand when the admin edits a product (revalidatePath calls
+// in /api/admin/products). Falls back to 1-hour revalidation as a safety net.
+export const revalidate = 3600
 
 interface Props {
   params: { slug: string }

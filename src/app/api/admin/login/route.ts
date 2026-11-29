@@ -7,6 +7,7 @@ import {
   checkOrigin,
   getClientIp,
   loginRateLimitAllow,
+  loginLockSecondsLeft,
   loginRecordFailure,
   loginClearFailures,
 } from '@/lib/auth'
@@ -26,7 +27,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   const ip = getClientIp(req)
   if (!loginRateLimitAllow(ip)) {
-    return NextResponse.json({ error: strings.adminLoginRateLimit }, { status: 429 })
+    const minutes = Math.ceil(loginLockSecondsLeft(ip) / 60)
+    return NextResponse.json(
+      { error: strings.adminLoginRateLimitMinutes(minutes) },
+      { status: 429 },
+    )
   }
 
   let body: Record<string, unknown>

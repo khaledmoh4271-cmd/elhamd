@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { prisma } from '@/lib/prisma'
 
-export const dynamic = 'force-dynamic'
+// Refresh hourly — products are added/removed relatively infrequently.
+export const revalidate = 3600
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 

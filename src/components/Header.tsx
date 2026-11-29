@@ -13,9 +13,11 @@ interface HeaderProps {
   siteName: string
   /** Static tagline shown under the site name. */
   tagline: string
+  /** Count of active offer products (available + has oldPrice > price). */
+  offersCount: number
 }
 
-export default function Header({ siteName, tagline }: HeaderProps) {
+export default function Header({ siteName, tagline, offersCount }: HeaderProps) {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const { itemCount } = useCart()
@@ -23,6 +25,43 @@ export default function Header({ siteName, tagline }: HeaderProps) {
   function isActive(href: string) {
     if (href === '/') return pathname === '/'
     return pathname.startsWith(href)
+  }
+
+  const offersActive = offersCount > 0
+  const offersLinkActive = isActive('/offers')
+
+  /**
+   * Weekly-offers nav item. Rendered separately from siteConfig.nav because
+   * its look depends on live data (the active offers count). When offers
+   * exist it links to /offers with a warm accent color and a subtle glow;
+   * when there are none it renders a disabled, struck-through placeholder.
+   */
+  function renderOffersLink(baseClass: string, onClick?: () => void) {
+    if (offersActive) {
+      return (
+        <Link
+          href="/offers"
+          onClick={onClick}
+          className={[
+            baseClass,
+            'text-accent-600 font-bold offers-glow',
+            offersLinkActive ? 'border-b-2 border-accent-600 pb-0.5' : '',
+          ].join(' ')}
+        >
+          🔥 {strings.offersNavLabel}
+        </Link>
+      )
+    }
+    return (
+      <span
+        aria-disabled="true"
+        title={strings.offersNavDisabledTitle}
+        onClick={onClick}
+        className={[baseClass, 'text-gray-300 line-through cursor-not-allowed'].join(' ')}
+      >
+        {strings.offersNavLabel}
+      </span>
+    )
   }
 
   return (
@@ -96,6 +135,7 @@ export default function Header({ siteName, tagline }: HeaderProps) {
           >
             {strings.adminNav}
           </Link>
+          {renderOffersLink('font-medium transition-colors text-sm')}
         </nav>
 
         {/* Cart icon */}
@@ -182,6 +222,10 @@ export default function Header({ siteName, tagline }: HeaderProps) {
           >
             {strings.adminNav}
           </Link>
+          {renderOffersLink(
+            'block px-6 py-3 font-medium transition-colors',
+            () => setMenuOpen(false),
+          )}
           <Link
             href="/cart"
             className={[

@@ -7,6 +7,7 @@ import { formatPrice, formatDateTime } from '@/lib/utils'
 import { strings } from '@/lib/strings'
 import OrderStatusBadge from '../OrderStatusBadge'
 import OrderStatusChanger from '../OrderStatusChanger'
+import DeleteOrderButton from '../DeleteOrderButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,6 +54,11 @@ export default async function AdminOrderDetailPage({ params }: PageProps) {
         <div className="flex items-center gap-2">
           <OrderStatusBadge status={order.status} />
           <span className="text-xs text-gray-400">{formatDateTime(order.createdAt)}</span>
+          <DeleteOrderButton
+            orderId={order.id}
+            publicCode={order.publicCode}
+            redirectTo="/admin/orders"
+          />
         </div>
       </div>
 

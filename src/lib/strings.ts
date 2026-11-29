@@ -137,9 +137,12 @@ export const strings = {
   adminLoggingIn: 'جاري الدخول…',
   adminLoginWrong: 'كلمة المرور غير صحيحة',
   adminLoginRateLimit: 'تم تجاوز 5 محاولات خاطئة. انتظر 15 دقيقة وحاول مجدداً.',
+  adminLoginRateLimitMinutes: (minutes: number) =>
+    `محاولات كثيرة خاطئة. حاول مرة أخرى بعد ${minutes} دقيقة`,
   // Nav
   adminNavProducts: 'المنتجات',
   adminNavOrders: 'الطلبات',
+  adminNavSales: 'المبيعات',
   adminNavSite: 'الموقع',
   adminNavAccount: 'الحساب',
   adminNavLogout: 'تسجيل الخروج',
@@ -194,7 +197,7 @@ export const strings = {
   adminFieldPriceHint: 'أدخل السعر بالجنيه المصري (مثال: 25.50 = خمسة وعشرون جنيهاً وخمسون قرشاً).',
   adminFieldOldPrice: 'السعر قبل الخصم (اختياري)',
   adminFieldOldPricePlaceholder: 'مثال: 22.00',
-  adminFieldOldPriceHint: 'اتركه فارغاً لإزالة الخصم. يجب أن يكون أكبر من السعر الحالي.',
+  adminFieldOldPriceHint: 'اتركه فارغاً لإزالة الخصم. يجب أن يكون أكبر من السعر الحالي. عند ضبطه يظهر المنتج تلقائياً في «عروض الأسبوع» 🔥',
   adminFieldCategory: 'القسم',
   adminFieldCategoryPlaceholder: 'اختر قسماً',
   adminFieldImage: 'صورة المنتج',
@@ -282,6 +285,19 @@ export const strings = {
   adminOrderSaveStatus: 'حفظ الحالة',
   adminOrderStatusSaving: 'جاري الحفظ…',
   adminOrderStatusUpdated: 'تم تحديث الحالة',
+  adminOrderDelete: 'حذف',
+  adminOrderDeleteConfirmTitle: 'تأكيد حذف الطلب',
+  adminOrderDeleteConfirm: (code: string) =>
+    `هل أنت متأكد من حذف الطلب ${code}؟ سيتم حذفه نهائياً ولا يمكن التراجع عن هذا الإجراء.`,
+  adminOrderDeleteConfirmBtn: 'نعم، احذف',
+  adminOrderDeleting: 'جاري الحذف…',
+  adminBulkDeleteBtn: 'حذف كل طلبات هذه الفترة',
+  adminBulkDeleteTitle: 'حذف طلبات المبيعات',
+  adminBulkDeleteWarn: (count: number, total: string) =>
+    `سيتم حذف ${count} طلب بإجمالي ${total} نهائياً ولا يمكن التراجع عن هذا الإجراء.`,
+  adminBulkDeleteTypeHint: 'اكتب كلمة "حذف" للتأكيد',
+  adminBulkDeleteWord: 'حذف',
+  adminBulkDeleteConfirmBtn: 'احذف الكل',
   adminOrderStatusLabels: {
     NEW: 'جديد',
     CONFIRMED: 'مؤكد',
@@ -310,4 +326,28 @@ export const strings = {
   adminErrNewPasswordSame: 'كلمة المرور الجديدة يجب أن تختلف عن الحالية',
   adminErrConfirmPasswordMismatch: 'كلمة المرور الجديدة وتأكيدها غير متطابقين',
   adminErrPasswordRateLimit: 'تم تجاوز عدد المحاولات المسموح به. حاول مجدداً بعد 15 دقيقة.',
+  adminBackToSite: 'العودة للموقع',
+
+  // ── Admin sales report ───────────────────────────────────────────────────────
+  adminSalesTitle: 'المبيعات',
+  adminSalesMonthTotal: 'مبيعات الشهر',
+  adminSalesMonthOrders: 'طلبات الشهر',
+  adminSalesDailyAvg: 'متوسط يومي',
+  adminSalesPrevMonth: 'الشهر السابق',
+  adminSalesNextMonth: 'الشهر التالي',
+  adminSalesColDate: 'التاريخ',
+  adminSalesColOrders: 'عدد الطلبات',
+  adminSalesColTotal: 'إجمالي المبيعات',
+  adminSalesColTotals: 'الإجمالي',
+  adminSalesNoData: 'لا توجد مبيعات في هذا الشهر',
+
+  // ── Weekly offers ────────────────────────────────────────────────────────────
+  offersNavLabel: 'عروض الأسبوع',
+  offersNavDisabledTitle: 'لا توجد عروض حالياً',
+  seeAllCategories: 'كل الأقسام',
+  offersPageTitle: 'عروض الأسبوع 🔥',
+  offersPageDescription: 'أفضل الأسعار على منتجات الحمد — خصومات حصرية على مجموعة مختارة من المنتجات.',
+  offersEmptyHeading: 'لا توجد عروض الآن',
+  offersEmptyHint: 'تابعنا! سيتم إضافة عروض جديدة قريباً.',
+  adminOfferBadge: 'عرض',
 } as const

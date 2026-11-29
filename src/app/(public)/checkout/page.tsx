@@ -48,7 +48,11 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!hydrated) return
-    if (lines.length === 0) return
+    if (lines.length === 0) {
+      setLoadingProducts(false)
+      return
+    }
+    setLoadingProducts(true)
     fetch('/api/cart/lookup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -191,7 +195,7 @@ export default function CheckoutPage() {
             placeholder={strings.checkoutNamePlaceholder}
             aria-describedby={fieldErrors.customerName ? 'customerName-error' : undefined}
             aria-invalid={!!fieldErrors.customerName}
-            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
+            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
           />
           {fieldErrors.customerName && (
             <p id="customerName-error" className="text-xs text-red-600 mt-1" role="alert">
@@ -214,7 +218,7 @@ export default function CheckoutPage() {
             dir="ltr"
             aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
             aria-invalid={!!fieldErrors.phone}
-            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
+            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
           />
           {fieldErrors.phone && (
             <p id="phone-error" className="text-xs text-red-600 mt-1" role="alert">
@@ -236,7 +240,7 @@ export default function CheckoutPage() {
             placeholder={strings.checkoutAddressPlaceholder}
             aria-describedby={fieldErrors.address ? 'address-error' : undefined}
             aria-invalid={!!fieldErrors.address}
-            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white resize-none"
+            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white resize-none"
           />
           {fieldErrors.address && (
             <p id="address-error" className="text-xs text-red-600 mt-1" role="alert">
@@ -257,7 +261,7 @@ export default function CheckoutPage() {
             placeholder={strings.checkoutNotesPlaceholder}
             aria-describedby={fieldErrors.notes ? 'notes-error' : undefined}
             aria-invalid={!!fieldErrors.notes}
-            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white resize-none"
+            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white resize-none"
           />
           {fieldErrors.notes && (
             <p id="notes-error" className="text-xs text-red-600 mt-1" role="alert">

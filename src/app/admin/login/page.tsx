@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { getConfigStatus } from '@/lib/auth'
 import { strings } from '@/lib/strings'
 import LoginForm from './LoginForm'
@@ -25,6 +26,9 @@ export default async function AdminLoginPage() {
           <div className="text-5xl">⚠️</div>
           <h1 className="text-xl font-bold text-red-700">{strings.adminSetupErrorTitle}</h1>
           <p className="text-sm text-red-600 leading-relaxed">{msg}</p>
+          <Link href="/" className="block text-center bg-accent-500 hover:bg-accent-600 text-white font-bold rounded-lg py-3 text-sm transition-colors">
+            ← {strings.adminBackToSite}
+          </Link>
         </div>
       </div>
     )
@@ -38,6 +42,9 @@ export default async function AdminLoginPage() {
           <h1 className="text-2xl font-bold text-gray-800">{strings.adminLoginHeading}</h1>
         </div>
         <LoginForm />
+        <Link href="/" className="block text-center bg-accent-500 hover:bg-accent-600 text-white font-bold rounded-lg py-3 text-sm transition-colors">
+          ← {strings.adminBackToSite}
+        </Link>
       </div>
     </div>
   )

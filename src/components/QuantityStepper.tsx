@@ -19,11 +19,11 @@ export default function QuantityStepper({
 }: QuantityStepperProps) {
   const btnCls =
     size === 'sm'
-      ? 'w-7 h-7 text-base'
-      : 'w-9 h-9 text-lg'
+      ? 'w-9 h-9 text-base'
+      : 'w-10 h-10 text-lg'
   const inputCls =
     size === 'sm'
-      ? 'w-8 text-sm'
+      ? 'w-9 text-sm'
       : 'w-10 text-base'
 
   function decrement() {

@@ -1,11 +1,13 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { siteConfig } from '@/lib/site-config'
 import { strings } from '@/lib/strings'
 import { getCategories, getFeaturedProducts } from '@/lib/queries'
 import ProductCard from '@/components/ProductCard'
 
-// Always render server-side so featured products stay fresh.
-export const dynamic = 'force-dynamic'
+// Revalidated on-demand when the admin edits a product (revalidatePath calls
+// in /api/admin/products). Falls back to 1-hour revalidation as a safety net.
+export const revalidate = 3600
 
 export default async function HomePage() {
   const [categories, featured] = await Promise.all([
@@ -19,12 +21,12 @@ export default async function HomePage() {
       <section className="bg-gradient-to-bl from-brand-600 to-brand-800 text-white py-20 px-4 text-center">
         <h1 className="sr-only">{siteConfig.name}</h1>
         <div className="inline-block bg-white rounded-3xl shadow-lg p-4 mb-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src="/logo.png"
             alt={siteConfig.name}
-            width={700}
-            height={1409}
+            width={175}
+            height={352}
+            priority
             className="h-44 md:h-56 w-auto"
           />
         </div>
@@ -57,7 +59,7 @@ export default async function HomePage() {
         <section className="max-w-5xl mx-auto px-4 py-10">
           <h2 className="text-2xl font-black text-gray-800 mb-6">{strings.allCategories}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-            {categories.map((cat) => (
+            {categories.slice(0, 10).map((cat) => (
               <Link
                 key={cat.id}
                 href={`/products?category=${cat.slug}`}
@@ -67,6 +69,17 @@ export default async function HomePage() {
                 <span className="text-sm font-bold text-gray-700">{cat.name}</span>
               </Link>
             ))}
+            {categories.length > 10 && (
+              <Link
+                href="/products"
+                className="flex flex-col items-center justify-center gap-2 bg-brand-50 border border-brand-200 rounded-2xl p-4 text-center hover:bg-brand-100 hover:border-brand-300 transition-colors shadow-sm"
+              >
+                <span className="text-3xl">↔</span>
+                <span className="text-sm font-bold text-brand-700">
+                  {strings.seeAllCategories}
+                </span>
+              </Link>
+            )}
           </div>
         </section>
       )}

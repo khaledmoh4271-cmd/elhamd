@@ -1,5 +1,6 @@
 /**
- * PATCH /api/admin/orders/[id] — update an order's status.
+ * PATCH  /api/admin/orders/[id] — update an order's status.
+ * DELETE /api/admin/orders/[id] — permanently delete an order and its items.
  *
  * Reuses the same isAdmin + checkOrigin guard as the products API
  * (@/lib/adminApi). Body: { status: 'NEW' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED' }.
@@ -47,4 +48,28 @@ export async function PATCH(req: NextRequest, { params }: Params): Promise<NextR
   })
 
   return NextResponse.json({ ok: true, status: order.status })
+}
+
+export async function DELETE(req: NextRequest, { params }: Params): Promise<NextResponse> {
+  const blocked = await guardAdmin(req)
+  if (blocked) return blocked
+
+  const id = parseInt(params.id, 10)
+  if (isNaN(id)) return badIdResponse()
+
+  const existing = await prisma.order.findUnique({ where: { id } })
+  if (!existing) {
+    return NextResponse.json({ error: strings.adminErrOrderNotFound }, { status: 404 })
+  }
+
+  try {
+    await prisma.$transaction([
+      prisma.orderItem.deleteMany({ where: { orderId: id } }),
+      prisma.order.delete({ where: { id } }),
+    ])
+    return NextResponse.json({ ok: true })
+  } catch (e) {
+    console.error('DELETE /api/admin/orders/[id] failed:', e)
+    return NextResponse.json({ error: strings.adminErrServer }, { status: 500 })
+  }
 }

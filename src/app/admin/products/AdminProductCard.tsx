@@ -12,6 +12,7 @@ interface Props {
   name: string
   slug: string
   price: number
+  oldPrice: number | null
   imagePath: string
   categoryName: string
   isAvailable: boolean
@@ -60,6 +61,7 @@ function ToggleChip({
 export default function AdminProductCard(props: Props) {
   const router = useRouter()
   const imageUrl = getImageUrl(props.imagePath)
+  const isOffer = props.oldPrice !== null && props.oldPrice > props.price
 
   const [busy, setBusy] = useState<'isAvailable' | 'isFeatured' | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -149,6 +151,11 @@ export default function AdminProductCard(props: Props) {
 
         {/* Quick toggle badges */}
         <div className="flex flex-wrap gap-2">
+          {isOffer && (
+            <span className="text-xs rounded-full px-2 py-0.5 font-bold bg-accent-500 text-white">
+              {strings.adminOfferBadge}
+            </span>
+          )}
           <ToggleChip
             active={props.isAvailable}
             loading={busy === 'isAvailable'}

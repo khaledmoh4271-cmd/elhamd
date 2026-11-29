@@ -3,7 +3,9 @@ import { siteConfig } from '@/lib/site-config'
 import { getSiteSettings } from '@/lib/site-settings'
 import { strings } from '@/lib/strings'
 
-export const dynamic = 'force-dynamic'
+// Revalidated on-demand when the admin edits site settings (revalidatePath
+// in /api/admin/site). Falls back to 1-hour revalidation as a safety net.
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()

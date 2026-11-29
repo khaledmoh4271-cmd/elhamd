@@ -6,7 +6,9 @@ import { strings } from '@/lib/strings'
 import ProductCard from '@/components/ProductCard'
 import SortSelect from '@/components/SortSelect'
 
-export const dynamic = 'force-dynamic'
+// Revalidated on-demand when the admin edits a product (revalidatePath calls
+// in /api/admin/products). Falls back to 1-hour revalidation as a safety net.
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'المنتجات',

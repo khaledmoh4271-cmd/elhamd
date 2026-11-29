@@ -115,3 +115,57 @@ export async function getRelatedProducts(
     take: limit,
   })
 }
+
+// ---------- Weekly offers ----------
+// An "offer" = available product with oldPrice NOT NULL **and** oldPrice > price.
+// Prisma cannot compare two columns in a standard filter, so the strict `>`
+// check runs in JS via isOfferRow — the single source of truth used by BOTH
+// the header count (HeaderServer) and the /offers page, so they can never
+// disagree again.
+
+interface OfferRow {
+  isAvailable: boolean
+  price: number
+  oldPrice: number | null
+}
+
+function isOfferRow(p: OfferRow): boolean {
+  return p.isAvailable && p.oldPrice !== null && p.oldPrice > p.price
+}
+
+const OFFERS_DB_WHERE = {
+  isAvailable: true,
+  oldPrice: { not: null },
+} as const
+
+/** All current offer products (available + oldPrice > price), newest first.
+ *  Returns [] on DB failure so /offers shows the empty state rather than crashing. */
+export async function getOfferProducts(): Promise<ProductWithCategory[]> {
+  try {
+    const rows = await prisma.product.findMany({
+      where: OFFERS_DB_WHERE,
+      include: { category: true },
+      orderBy: { createdAt: 'desc' },
+    })
+    return rows.filter(isOfferRow)
+  } catch (e) {
+    console.error('getOfferProducts failed (returning []):', e)
+    return []
+  }
+}
+
+/** Count of current offers — uses the same isOfferRow predicate as above.
+ *  Never throws: on a DB failure it returns 0 (link shows OFF) instead of
+ *  taking the whole public layout down with it. */
+export async function countOfferProducts(): Promise<number> {
+  try {
+    const rows = await prisma.product.findMany({
+      where: OFFERS_DB_WHERE,
+      select: { isAvailable: true, price: true, oldPrice: true },
+    })
+    return rows.filter(isOfferRow).length
+  } catch (e) {
+    console.error('countOfferProducts failed (returning 0):', e)
+    return 0
+  }
+}
