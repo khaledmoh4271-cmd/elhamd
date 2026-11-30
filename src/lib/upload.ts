@@ -1,21 +1,32 @@
 /**
- * Server-side image upload helper — no third-party library.
- * Magic-byte validation, random filename, path-traversal guard.
+ * Server-side image upload helper — uploads to Supabase Storage.
+ * Magic-byte validation, random filename.
  */
 import 'server-only'
-import path from 'node:path'
-import fs from 'node:fs'
 import crypto from 'node:crypto'
+import { createClient } from '@supabase/supabase-js'
 
 const MAX_SIZE = 2 * 1024 * 1024 // 2 MB
+const BUCKET = 'uploads'
 
-const MAGIC: Array<{ ext: string; check: (b: Buffer) => boolean }> = [
+export const SUPABASE_URL =
+  process.env.SUPABASE_URL ?? 'https://xnorfmdnttvileeydjaw.supabase.co'
+
+function getClient() {
+  const key = process.env.SUPABASE_SERVICE_KEY
+  if (!key) throw new Error('SUPABASE_SERVICE_KEY is not set')
+  return createClient(SUPABASE_URL, key, { auth: { persistSession: false } })
+}
+
+const MAGIC: Array<{ ext: string; mime: string; check: (b: Buffer) => boolean }> = [
   {
     ext: 'jpg',
+    mime: 'image/jpeg',
     check: (b) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
   },
   {
     ext: 'png',
+    mime: 'image/png',
     check: (b) =>
       b.length >= 8 &&
       b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 &&
@@ -23,23 +34,17 @@ const MAGIC: Array<{ ext: string; check: (b: Buffer) => boolean }> = [
   },
   {
     ext: 'webp',
+    mime: 'image/webp',
     check: (b) =>
       b.length >= 12 &&
-      b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && // RIFF
-      b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50,  // WEBP
+      b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+      b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50,
   },
 ]
 
-function detectType(buf: Buffer): string | null {
-  for (const { ext, check } of MAGIC) if (check(buf)) return ext
+function detectType(buf: Buffer): { ext: string; mime: string } | null {
+  for (const { ext, mime, check } of MAGIC) if (check(buf)) return { ext, mime }
   return null
-}
-
-function getUploadsDir(): string {
-  const dataDir = process.env.DATA_DIR ?? './data'
-  const dir = path.resolve(process.cwd(), dataDir, 'uploads')
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
-  return dir
 }
 
 export type UploadResult =
@@ -50,33 +55,34 @@ export async function saveUpload(file: File): Promise<UploadResult> {
   if (file.size > MAX_SIZE) return { ok: false, error: 'too-large' }
 
   const buf = Buffer.from(await file.arrayBuffer())
-  const ext = detectType(buf)
-  if (!ext) return { ok: false, error: 'bad-type' }
+  const type = detectType(buf)
+  if (!type) return { ok: false, error: 'bad-type' }
 
-  // 32 hex chars (16 random bytes) + detected extension — never the client filename
-  const name = `${crypto.randomBytes(16).toString('hex')}.${ext}`
+  const name = `${crypto.randomBytes(16).toString('hex')}.${type.ext}`
   if (!/^[0-9a-f]{32}\.[a-z]+$/.test(name)) return { ok: false, error: 'traversal' }
 
-  const uploadsDir = getUploadsDir()
-  const dest = path.join(uploadsDir, name)
-  if (!dest.startsWith(uploadsDir + path.sep)) return { ok: false, error: 'traversal' }
+  const { error } = await getClient()
+    .storage.from(BUCKET)
+    .upload(name, buf, { contentType: type.mime, upsert: false })
+  if (error) {
+    console.error('Supabase upload failed:', error.message)
+    return { ok: false, error: 'bad-type' }
+  }
 
-  fs.writeFileSync(dest, buf)
+  // Same stored shape as before: "uploads/<file>"
   return { ok: true, relativePath: `uploads/${name}` }
 }
 
 /**
  * Deletes a stored upload by its relative path (e.g. "uploads/abc123.jpg").
- * Only deletes files that resolve inside the uploads directory.
  */
-export function deleteUpload(relativePath: string): void {
+export async function deleteUpload(relativePath: string): Promise<void> {
   if (!relativePath) return
-  const uploadsDir = getUploadsDir()
-  // relativePath is relative to DATA_DIR, e.g. "uploads/abc.jpg"
-  const stripped = relativePath.replace(/^\/+/, '')
-  const resolved = path.resolve(uploadsDir, '..', stripped)
-  if (!resolved.startsWith(uploadsDir + path.sep)) return
+  const name = relativePath.replace(/^\/+/, '').replace(/^uploads\/+/, '')
+  if (!/^[0-9a-f]{32}\.[a-z]+$/.test(name)) return
   try {
-    if (fs.existsSync(resolved)) fs.unlinkSync(resolved)
-  } catch { /* best-effort */ }
+    await getClient().storage.from(BUCKET).remove([name])
+  } catch {
+    /* best-effort */
+  }
 }
