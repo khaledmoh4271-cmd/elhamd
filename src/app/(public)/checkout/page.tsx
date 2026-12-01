@@ -59,8 +59,8 @@ export default function CheckoutPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ productIds: lines.map((l) => l.productId) }),
     })
-      .then((r) => r.json())
-      .then((data: { products: FreshProduct[] }) => setProducts(data.products))
+      .then((r) => (r.ok ? r.json() : { products: [] }))
+      .then((data: { products?: FreshProduct[] }) => setProducts(data.products ?? []))
       .catch(() => {})
       .finally(() => setLoadingProducts(false))
   }, [hydrated, lines])
