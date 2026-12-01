@@ -174,7 +174,7 @@ export default function CheckoutPage() {
         )}
 
         {/* Honeypot — visually hidden, should stay empty */}
-        <div className="absolute -left-[9999px] aria-hidden" aria-hidden="true">
+        <div className="sr-only" aria-hidden="true">
           <input
             ref={honeypotRef}
             type="text"
